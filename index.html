@@ -1,1 +1,2615 @@
-https://script.google.com/macros/s/AKfycbwlvDyOzU1S-5cxNSgLs8AEYakN0-hCk3xF23W-DjN0FXrcPoIvPioaeqwwCWPQVSVU/exec
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>寶島大食堂・2027 年伙食統計表</title>
+
+  <!-- 載入典雅繁中宋體（匾額與菜單標題）＋ 清晰繁中黑體（內文與數字） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            rice: '#FBF5E9',      // 溫潤宣紙米
+            paper: '#FFFDF8',     // 菜單象牙白
+            bamboo: '#F3E8D2',    // 竹簡暖米
+            timber: '#E4D2B4',    // 紅木邊框金
+            ink: '#2C1D18',       // 烏木墨黑
+            tea: '#6D5549',       // 烏龍茶棕
+            crimson: {
+              DEFAULT: '#9E2A2B', // 台灣辦桌朱紅
+              dark: '#751B1C',
+              soft: '#FBEAEA',
+            },
+            gold: {
+              DEFAULT: '#C68B2C', // 匾額燙金
+              dark: '#8C5C12',
+              soft: '#FDF3DF',
+            },
+            jade: {
+              DEFAULT: '#2D6A4F', // 台灣青瓷綠（素食／安全）
+              dark: '#1E4D38',
+              soft: '#E7F4EE',
+            },
+          },
+          boxShadow: {
+            plaque: '0 10px 28px -8px rgba(82, 34, 22, 0.14), 0 2px 6px -1px rgba(82, 34, 22, 0.06)',
+            card: '0 4px 14px -4px rgba(82, 34, 22, 0.09)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 台灣傳統食堂宣紙與細窗花紋理背景 */
+    body {
+      min-height: 100dvh;
+      background-color: #FBF5E9;
+      background-image:
+        radial-gradient(rgba(158, 42, 43, 0.05) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(198, 139, 44, 0.04) 25%, transparent 25%, transparent 50%, rgba(198, 139, 44, 0.04) 50%, rgba(198, 139, 44, 0.04) 75%, transparent 75%, transparent);
+      background-size: 28px 28px, 56px 56px;
+    }
+    /* 中式雙框匾額感 */
+    .tw-plaque {
+      box-shadow: inset 0 0 0 1px rgba(230, 194, 128, 0.55), 0 12px 28px -10px rgba(72, 18, 18, 0.35);
+    }
+    /* 傳統紅印章樣式 */
+    .tw-seal {
+      writing-mode: vertical-rl;
+      letter-spacing: 0.12em;
+    }
+    /* 捲動條溫潤化 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F3E8D2; }
+    ::-webkit-scrollbar-thumb { background: #C8B08E; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9E2A2B; }
+    canvas { display: block; width: 100%; touch-action: none; }
+  </style>
+</head>
+<body class="font-sans text-ink antialiased min-h-[100dvh] overflow-x-hidden">
+  <!-- 頂部：中式台灣餐廳紅金匾額標頭 -->
+  <header class="w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-3">
+    <div class="relative rounded-3xl bg-gradient-to-br from-[#8B1E20] via-[#9E2A2B] to-[#6E1718] text-[#FFF8EC] tw-plaque overflow-hidden p-5 sm:p-6">
+      <!-- 角落中式回紋裝飾線 -->
+      <div class="pointer-events-none absolute top-3 left-3 w-7 h-7 border-t-2 border-l-2 border-[#E6C280]/60 rounded-tl-lg"></div>
+      <div class="pointer-events-none absolute top-3 right-3 w-7 h-7 border-t-2 border-r-2 border-[#E6C280]/60 rounded-tr-lg"></div>
+      <div class="pointer-events-none absolute bottom-3 left-3 w-7 h-7 border-b-2 border-l-2 border-[#E6C280]/60 rounded-bl-lg"></div>
+      <div class="pointer-events-none absolute bottom-3 right-3 w-7 h-7 border-b-2 border-r-2 border-[#E6C280]/60 rounded-br-lg"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-4">
+          <!-- 台式紅燈籠＋熱騰騰飯碗 SVG -->
+          <div class="shrink-0 w-16 h-16 rounded-2xl bg-[#6B1516]/80 border border-[#E6C280]/60 flex items-center justify-center shadow-inner">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" aria-hidden="true">
+              <line x1="32" y1="4" x2="32" y2="11" stroke="#F4D594" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="24" y="11" width="16" height="4" rx="2" fill="#E6C280"/>
+              <ellipse cx="32" cy="31" rx="19" ry="17" fill="#C93732" stroke="#F4D594" stroke-width="2.2"/>
+              <ellipse cx="32" cy="31" rx="10" ry="17" stroke="#F4D594" stroke-width="1.4" stroke-opacity="0.75"/>
+              <line x1="32" y1="14" x2="32" y2="48" stroke="#F4D594" stroke-width="1.3" stroke-opacity="0.6"/>
+              <rect x="24" y="47" width="16" height="4" rx="2" fill="#E6C280"/>
+              <line x1="29" y1="51" x2="27" y2="59" stroke="#F4D594" stroke-width="2" stroke-linecap="round"/>
+              <line x1="32" y1="51" x2="32" y2="60" stroke="#F4D594" stroke-width="2" stroke-linecap="round"/>
+              <line x1="35" y1="51" x2="37" y2="59" stroke="#F4D594" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="32" cy="31" r="7.5" fill="#FFF8EC"/>
+              <text x="32" y="34.5" text-anchor="middle" fill="#8B1E20" font-size="11" font-weight="900" font-family="Noto Serif TC, serif">膳</text>
+            </svg>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6B1516]/80 border border-[#E6C280]/50 text-[#F8DFAA] text-xs font-medium">
+                總隊部餐廳・雲端同步點膳簿
+              </span>
+              <span id="connBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/25 border border-white/20 text-xs text-[#FFF8EC]">
+                <span id="connDot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                <span id="connText">連線中…</span>
+              </span>
+            </div>
+            <h1 class="font-serif text-2xl sm:text-3xl font-black tracking-wide text-[#FFF8EC]">
+              2027 年・接訓單位伙食統計表
+            </h1>
+            <p class="text-xs sm:text-sm text-[#F8DFAA]/90 mt-0.5">
+              依週次（星期一至星期五，自動排除國定假日）統計早餐、中餐、晚餐與獨立素食人數，支援受訓區間鎖定與重大課程登錄
+            </p>
+          </div>
+        </div>
+
+        <!-- 右側：2027 月份設定 ＋ 重新整理 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-[#6B1516]/85 border border-[#E6C280]/55 rounded-2xl px-3 py-1.5">
+            <label for="activeMonthSelect" class="text-xs text-[#F8DFAA] font-medium whitespace-nowrap">統計月份</label>
+            <select id="activeMonthSelect" class="bg-transparent text-sm font-bold text-white focus:outline-none cursor-pointer pr-1">
+              <option value="1" class="text-ink">2027 年 1 月</option>
+              <option value="2" class="text-ink">2027 年 2 月</option>
+              <option value="3" class="text-ink">2027 年 3 月</option>
+              <option value="4" class="text-ink">2027 年 4 月</option>
+              <option value="5" class="text-ink">2027 年 5 月</option>
+              <option value="6" class="text-ink">2027 年 6 月</option>
+              <option value="7" class="text-ink">2027 年 7 月</option>
+              <option value="8" class="text-ink">2027 年 8 月</option>
+              <option value="9" class="text-ink">2027 年 9 月</option>
+              <option value="10" class="text-ink">2027 年 10 月</option>
+              <option value="11" class="text-ink">2027 年 11 月</option>
+              <option value="12" class="text-ink">2027 年 12 月</option>
+            </select>
+            <button id="btnSaveDefaultMonth" type="button" title="將目前月份設為系統預設月份"
+              class="ml-1 px-2.5 py-1 rounded-xl bg-[#E6C280] hover:bg-[#F3D79B] text-[#5B1314] text-xs font-bold transition active:scale-95">
+              設為預設
+            </button>
+          </div>
+
+          <button id="btnRefreshAll" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-[#FFF8EC]/15 hover:bg-[#FFF8EC]/25 border border-[#E6C280]/50 text-[#FFF8EC] text-sm font-medium transition active:scale-95">
+            <svg id="refreshIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            重新整理
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 醒目警語橫幅（中式紅金告示條） -->
+    <div role="alert" class="mt-3 rounded-2xl bg-gradient-to-r from-crimson-soft via-[#FFF6E5] to-crimson-soft border-2 border-crimson/50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-card">
+      <div class="flex items-center gap-2.5">
+        <span class="shrink-0 inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-crimson text-[#FFF8EC] font-serif text-xs font-bold tracking-wider">警語</span>
+        <p class="text-sm sm:text-base font-bold text-crimson-dark tracking-wide">
+          只能填寫您所屬的單位/班隊。
+        </p>
+      </div>
+      <span id="headerWorkdayMeta" class="text-xs text-tea font-medium">載入工作日資訊中…</span>
+    </div>
+
+    <!-- 舊版資料表遷移提醒（必要時顯示） -->
+    <div id="migrationBanner" class="hidden mt-3 rounded-2xl bg-gold-soft border border-gold/50 px-4 py-3 text-sm text-gold-dark flex items-center gap-2">
+      <span>⚠</span>
+      <span>偵測到 Google 試算表「伙食登記紀錄」仍為舊版結構，請先至 Apps Script 編輯器執行 <strong>migrateV2ToV3</strong> 函式並重新發佈新版本。</span>
+    </div>
+  </header>
+
+  <!-- 主分頁導覽列（台式木牌頁籤） -->
+  <nav class="w-full max-w-7xl mx-auto px-3 sm:px-6 pb-4" aria-label="主要功能選單">
+    <div class="bg-paper border border-timber rounded-2xl p-1.5 shadow-card grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+      <button type="button" data-tab="register" class="tab-btn px-3 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5">
+        <span>🥢</span> 伙食登記
+      </button>
+      <button type="button" data-tab="weekly" class="tab-btn px-3 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5">
+        <span>📋</span> 週次統計總覽
+      </button>
+      <button type="button" data-tab="dashboard" class="tab-btn px-3 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5">
+        <span>🏮</span> 統計儀表板
+      </button>
+      <button type="button" data-tab="classes" class="tab-btn px-3 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5">
+        <span>🎖️</span> 班隊管理
+      </button>
+      <button type="button" data-tab="holidays" class="tab-btn px-3 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5 col-span-2 sm:col-span-1">
+        <span>📅</span> 國定假日設定
+      </button>
+    </div>
+  </nav>
+
+  <!-- 主內容區 -->
+  <main class="w-full max-w-7xl mx-auto px-3 sm:px-6 pb-14">
+
+    <!-- ==================== 分頁 1：伙食登記 ==================== -->
+    <section id="tab-register" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- 左側：整週點膳登記單 -->
+      <div class="lg:col-span-6 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6 relative">
+        <div class="flex items-start justify-between gap-3 pb-3 mb-4 border-b-2 border-dashed border-timber">
+          <div>
+            <h2 class="font-serif text-xl font-black text-crimson-dark flex items-center gap-2">
+              <span class="w-2 h-6 rounded-full bg-crimson inline-block"></span>
+              每週伙食登記單
+            </h2>
+            <p class="text-xs text-tea mt-1">請依序填寫以下欄位，送出後將即時寫入 Google 試算表。</p>
+          </div>
+          <span class="tw-seal shrink-0 px-1.5 py-1 rounded border-2 border-crimson/70 text-crimson text-[11px] font-serif font-bold select-none">總隊部</span>
+        </div>
+
+        <form id="registerForm" class="space-y-4">
+          <!-- 1. 填寫人（順序第 1 位，灰底提示，送出後固定保留） -->
+          <div>
+            <label for="regFiller" class="block text-sm font-bold text-ink mb-1">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-crimson text-[#FFF8EC] text-[11px] font-bold mr-1">1</span>
+              填寫人 <span class="text-crimson">*</span>
+            </label>
+            <input id="regFiller" type="text" required maxlength="50" placeholder="如：下士王小明"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 border border-stone-300 text-sm font-medium text-ink placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-crimson/60 transition" />
+          </div>
+
+          <!-- 2. 登記週次 -->
+          <div>
+            <label for="regWeek" class="block text-sm font-bold text-ink mb-1">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-crimson text-[#FFF8EC] text-[11px] font-bold mr-1">2</span>
+              登記週次 <span class="text-crimson">*</span>
+            </label>
+            <select id="regWeek" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-rice border border-timber text-sm font-bold text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-crimson/60">
+              <option value="">載入週次中…</option>
+            </select>
+          </div>
+
+          <!-- 3. 單位類型（建制 / 學生 二選一）＋ 對應單位／班隊區塊 -->
+          <div class="rounded-2xl bg-crimson-soft/55 border border-crimson/30 p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-crimson-dark">※ 只能填寫您所屬的單位/班隊。</span>
+              <div class="inline-flex bg-paper p-1 rounded-xl border border-crimson/30 text-xs font-bold gap-1">
+                <label class="cursor-pointer">
+                  <input type="radio" name="regUnitType" value="建制" class="sr-only peer" />
+                  <span class="inline-block px-3 py-1 rounded-lg text-tea peer-checked:bg-crimson peer-checked:text-[#FFF8EC] transition">建制</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="regUnitType" value="學生" checked class="sr-only peer" />
+                  <span class="inline-block px-3 py-1 rounded-lg text-tea peer-checked:bg-crimson peer-checked:text-[#FFF8EC] transition">學生</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 學生模式：接訓中隊 ＋ 受訓班隊 -->
+            <div id="studentUnitBlock" class="space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="regSquadron" class="block text-sm font-bold text-ink mb-1">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-crimson text-[#FFF8EC] text-[11px] font-bold mr-1">3</span>
+                    接訓中隊 <span class="text-crimson">*</span>
+                  </label>
+                  <select id="regSquadron" required
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-timber text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60">
+                    <option value="">請選擇接訓中隊</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="regClass" class="block text-sm font-bold text-ink mb-1">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-crimson text-[#FFF8EC] text-[11px] font-bold mr-1">4</span>
+                    受訓班隊 <span class="text-crimson">*</span>
+                  </label>
+                  <select id="regClass" required
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-timber text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60">
+                    <option value="">請先選擇接訓中隊</option>
+                  </select>
+                </div>
+              </div>
+              <p id="regClassRangeHint" class="text-xs text-tea"></p>
+            </div>
+
+            <!-- 建制模式：建制單位（總隊部、員大、學大、防訓） -->
+            <div id="staffUnitBlock" class="hidden">
+              <label for="regStaffUnit" class="block text-sm font-bold text-ink mb-1">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-crimson text-[#FFF8EC] text-[11px] font-bold mr-1">3</span>
+                建制單位 <span class="text-crimson">*</span>
+              </label>
+              <select id="regStaffUnit"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-timber text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60">
+                <option value="">請選擇建制單位</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 5. 班隊／建制人數 － 6. 素食（獨立區塊） -->
+          <div class="rounded-2xl bg-bamboo/55 border border-timber p-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="regClassHeadcount" class="block text-sm font-bold text-ink mb-1">
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-crimson text-[#FFF8EC] text-[11px] font-bold mr-1">5</span>
+                  <span id="regHeadcountLabel">班隊人數：</span> <span class="text-crimson">*</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input id="regClassHeadcount" type="number" min="1" step="1" required placeholder="例如：35"
+                    class="w-full px-3 py-2 rounded-xl bg-paper border border-timber text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60" />
+                  <span class="text-sm font-bold text-tea shrink-0">人</span>
+                </div>
+              </div>
+              <div>
+                <label for="regVegCount" class="block text-sm font-bold text-jade-dark mb-1">
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-jade text-white text-[11px] font-bold mr-1">6</span>
+                  素食：
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input id="regVegCount" type="number" min="0" step="1" value="0" placeholder="0"
+                    class="w-full px-3 py-2 rounded-xl bg-jade-soft/75 border border-jade/40 text-sm font-bold text-jade-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-jade" />
+                  <span class="text-sm font-bold text-jade-dark shrink-0">人</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. 三餐人數（星期一～星期五，不含素食；每週最後一天晚餐鎖定為 0；最大不得超過班隊人數） -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-sm font-bold text-ink">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-crimson text-[#FFF8EC] text-[11px] font-bold mr-1">7</span>
+                三餐人數（星期一～星期五，不含素食） <span class="text-crimson">*</span>
+              </span>
+              <button type="button" id="btnCopyFirstDay"
+                class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gold-soft hover:bg-gold/25 text-gold-dark border border-gold/40 transition">
+                套用首日數值
+              </button>
+            </div>
+            <p class="text-[11px] text-crimson-dark mb-2">※ 三餐人數最大不可超過班隊人數；每週最後一天晚餐固定以 0 計算，已自動鎖定不可填寫。</p>
+            <div id="weekDaysInputContainer" class="space-y-2"></div>
+          </div>
+
+          <!-- 8. 重大課程（新增「無」勾選；可自由新增多筆，日期不可超過受訓期間，自動帶入班隊人數） -->
+          <div class="rounded-2xl bg-gold-soft/55 border border-gold/40 p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="block text-sm font-bold text-ink">
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gold text-white text-[11px] font-bold mr-1">8</span>
+                  重大課程（簡答＋日期區間）
+                </span>
+                <span id="regMajorCourseHcBadge" class="px-2 py-0.5 rounded-full bg-paper border border-gold/50 text-[11px] font-bold text-gold-dark">自動帶入人數：尚未填寫</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border border-gold/50 text-xs font-bold text-ink cursor-pointer select-none">
+                  <input id="regMajorCourseNone" type="checkbox" class="accent-crimson w-3.5 h-3.5" />
+                  無
+                </label>
+                <button type="button" id="btnAddMajorCourse"
+                  class="text-xs font-bold px-3 py-1 rounded-lg bg-gold hover:bg-gold-dark text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+                  ＋ 新增重大課程
+                </button>
+              </div>
+            </div>
+            <div id="majorCoursesContainer" class="space-y-2.5 transition"></div>
+          </div>
+
+          <!-- 9. 伙食建議（新增 無／用餐滿意／尚可加強 勾選＋灰底簡答） -->
+          <div class="space-y-2">
+            <label for="regSuggestion" class="block text-sm font-bold text-ink">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-tea text-white text-[11px] font-bold mr-1">9</span>
+              伙食建議（簡答，選填）
+            </label>
+            <div id="regSuggestionChecks" class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rice border border-timber text-xs font-bold text-ink cursor-pointer select-none hover:bg-bamboo">
+                <input type="checkbox" value="無" class="reg-sug-opt accent-crimson w-3.5 h-3.5" /> 無
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-jade-soft/75 border border-jade/35 text-xs font-bold text-jade-dark cursor-pointer select-none hover:bg-jade-soft">
+                <input type="checkbox" value="用餐滿意" class="reg-sug-opt accent-jade w-3.5 h-3.5" /> 用餐滿意
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gold-soft/80 border border-gold/45 text-xs font-bold text-gold-dark cursor-pointer select-none hover:bg-gold-soft">
+                <input type="checkbox" value="尚可加強" class="reg-sug-opt accent-gold w-3.5 h-3.5" /> 尚可加強
+              </label>
+            </div>
+            <input id="regSuggestion" type="text" maxlength="500"
+              placeholder="個人口味、菜色或分量調整"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 border border-stone-300 text-sm text-ink placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-crimson/50 transition" />
+          </div>
+
+          <!-- 送出區（固定保留填寫人，不可更改） -->
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-timber">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 border border-stone-300 text-xs font-bold text-stone-600 select-none">
+              <span>🔒</span> 送出後固定保留填寫人（不可更改）
+            </div>
+            <button id="btnSubmitRecord" type="submit"
+              class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-crimson hover:bg-crimson-dark text-[#FFF8EC] font-bold text-sm shadow-plaque transition active:scale-95 disabled:opacity-50">
+              <span>🥢</span> 確認送出整週登記
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 右側：本月已登記紀錄清單 -->
+      <div class="lg:col-span-6 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-dashed border-timber">
+          <div>
+            <h2 class="font-serif text-xl font-black text-crimson-dark">本月伙食登記紀錄</h2>
+            <p class="text-xs text-tea mt-0.5">點擊單筆可編輯更正或刪除，即時同步試算表</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="recordsCountBadge" class="px-2.5 py-1 rounded-full bg-bamboo border border-timber text-xs font-bold text-ink">0 筆</span>
+            <button id="btnExportRecordsCsv" type="button"
+              class="px-3 py-1.5 rounded-xl bg-gold-soft hover:bg-gold/25 border border-gold/40 text-gold-dark text-xs font-bold transition">
+              匯出 CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- 篩選列 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+          <select id="filterRecWeek" class="px-3 py-2 rounded-xl bg-rice border border-timber text-xs font-medium text-ink">
+            <option value="">全部週次</option>
+          </select>
+          <select id="filterRecSquadron" class="px-3 py-2 rounded-xl bg-rice border border-timber text-xs font-medium text-ink">
+            <option value="">全部中隊</option>
+          </select>
+          <select id="filterRecClass" class="px-3 py-2 rounded-xl bg-rice border border-timber text-xs font-medium text-ink">
+            <option value="">全部班隊</option>
+          </select>
+        </div>
+
+        <div class="flex-1 overflow-x-auto rounded-2xl border border-timber">
+          <table class="w-full min-w-[660px] text-xs text-left border-collapse">
+            <thead class="bg-bamboo text-ink font-bold">
+              <tr>
+                <th class="py-2.5 px-2.5">日期 / 填寫人</th>
+                <th class="py-2.5 px-2">中隊 / 班隊</th>
+                <th class="py-2.5 px-2 text-center">早餐</th>
+                <th class="py-2.5 px-2 text-center">中餐</th>
+                <th class="py-2.5 px-2 text-center">晚餐</th>
+                <th class="py-2.5 px-2 text-center text-jade-dark">素食</th>
+                <th class="py-2.5 px-2">重大課程 / 建議</th>
+                <th class="py-2.5 px-2 text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody" class="divide-y divide-timber/60 bg-paper"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：週次統計總覽 ==================== -->
+    <section id="tab-weekly" class="tab-panel hidden space-y-5">
+      <div class="bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 mb-4 border-b-2 border-dashed border-timber">
+          <div>
+            <h2 class="font-serif text-xl font-black text-crimson-dark">週次伙食統計總覽</h2>
+            <p class="text-xs text-tea mt-0.5">由後端 Apps Script 即時加總計算，三餐人數與素食人數分開呈現</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="weeklyFilterWeek" class="px-3 py-2 rounded-xl bg-rice border border-timber text-xs font-bold text-ink">
+              <option value="">全部週次</option>
+            </select>
+            <select id="weeklyFilterSquadron" class="px-3 py-2 rounded-xl bg-rice border border-timber text-xs font-bold text-ink">
+              <option value="">全部單位／中隊</option>
+            </select>
+            <select id="weeklyFilterClass" class="px-3 py-2 rounded-xl bg-rice border border-timber text-xs font-bold text-ink">
+              <option value="">全部班隊</option>
+            </select>
+            <button id="btnExportWeeklyCsv" type="button"
+              class="px-3.5 py-2 rounded-xl bg-gold-soft hover:bg-gold/25 border border-gold/40 text-gold-dark text-xs font-bold transition">
+              匯出週統計 CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- 異常日期提醒 -->
+        <div id="weeklyExcludedAlert" class="hidden mb-4 rounded-xl bg-gold-soft border border-gold/40 px-3.5 py-2 text-xs text-gold-dark"></div>
+        <!-- 各週明細表容器 -->
+        <div id="weeklyTablesContainer" class="space-y-5"></div>
+      </div>
+
+      <!-- 下方：重大課程彙整 ＋ 伙食建議清單 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-paper border-2 border-timber rounded-3xl shadow-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-serif text-lg font-black text-gold-dark">📌 重大課程彙整（含日期區間）</h3>
+            <span id="weeklyMajorCount" class="px-2.5 py-0.5 rounded-full bg-gold-soft text-gold-dark text-xs font-bold">0 筆</span>
+          </div>
+          <div id="weeklyMajorCoursesList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="bg-paper border-2 border-timber rounded-3xl shadow-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-serif text-lg font-black text-crimson-dark">💬 伙食建議彙整</h3>
+            <span id="weeklySuggestionCount" class="px-2.5 py-0.5 rounded-full bg-crimson-soft text-crimson-dark text-xs font-bold">0 筆</span>
+          </div>
+          <div id="weeklySuggestionsList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：統計儀表板 ==================== -->
+    <section id="tab-dashboard" class="tab-panel hidden space-y-5">
+      <!-- 儀表板篩選列 -->
+      <div class="bg-paper border-2 border-timber rounded-3xl shadow-card p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-serif font-bold text-crimson-dark text-sm mr-1">區間快選：</span>
+            <div id="dashWeekQuickBtns" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input id="dashStartDate" type="date" min="2027-01-01" max="2027-12-31" class="px-2.5 py-1.5 rounded-xl bg-rice border border-timber" />
+            <span class="text-tea">～</span>
+            <input id="dashEndDate" type="date" min="2027-01-01" max="2027-12-31" class="px-2.5 py-1.5 rounded-xl bg-rice border border-timber" />
+            <button id="btnDashApplyRange" type="button" class="px-3.5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white font-bold transition">查詢區間</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 每日三餐分別人數點選統計（直列：接訓中隊／建制單位，橫列：星期一～五，依週次呈現） -->
+      <div class="bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b-2 border-dashed border-timber">
+          <div>
+            <h3 class="font-serif text-lg font-black text-crimson-dark">🍽️ 每日三餐分別人數矩陣統計（直列中隊 × 橫列週一～週五）</h3>
+            <p class="text-xs text-tea mt-0.5">切換餐別與週次，直接查看各中隊／建制單位在每日該餐人數及全單位當日合計</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="dashMealFilterBtns" class="inline-flex bg-bamboo p-1 rounded-xl border border-timber text-xs font-bold gap-1">
+              <button type="button" data-dash-meal="breakfast" class="px-3 py-1 rounded-lg transition">早餐</button>
+              <button type="button" data-dash-meal="lunch" class="px-3 py-1 rounded-lg transition">中餐</button>
+              <button type="button" data-dash-meal="dinner" class="px-3 py-1 rounded-lg transition">晚餐</button>
+              <button type="button" data-dash-meal="vegCount" class="px-3 py-1 rounded-lg transition">素食</button>
+            </div>
+            <div id="dashUnitFilterBtns" class="inline-flex bg-rice p-1 rounded-xl border border-timber text-xs font-bold gap-1">
+              <button type="button" data-dash-unit="all" class="px-2.5 py-1 rounded-lg transition">全部</button>
+              <button type="button" data-dash-unit="學生" class="px-2.5 py-1 rounded-lg transition">學生</button>
+              <button type="button" data-dash-unit="建制" class="px-2.5 py-1 rounded-lg transition">建制</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 週次頁籤列（若儀表板選整月，可在此快速切換各週） -->
+        <div id="dashMatrixWeekBar" class="flex flex-wrap items-center gap-1.5"></div>
+
+        <!-- 矩陣表：直列單位／中隊 × 橫列星期一～週五 -->
+        <div class="overflow-x-auto rounded-2xl border border-timber">
+          <table class="w-full min-w-[600px] text-xs sm:text-sm text-center border-collapse">
+            <thead id="dashDailyDetailHead" class="bg-bamboo text-ink font-bold"></thead>
+            <tbody id="dashDailyDetailBody" class="divide-y divide-timber/60 bg-paper"></tbody>
+            <tfoot id="dashDailyDetailFoot" class="bg-crimson-soft/75 font-black text-crimson-dark border-t-2 border-crimson/35"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Canvas 互動圖表區 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-serif text-lg font-black text-crimson-dark">每日用餐人數趨勢圖</h3>
+              <p class="text-xs text-tea">依後端計算之每日早餐、中餐、晚餐或獨立素食人數繪製</p>
+            </div>
+            <div class="inline-flex bg-bamboo p-1 rounded-xl border border-timber text-xs font-bold gap-1">
+              <button type="button" id="btnDashChartMeals" class="px-3 py-1 rounded-lg transition">三餐堆疊</button>
+              <button type="button" id="btnDashChartVeg" class="px-3 py-1 rounded-lg transition">素食趨勢</button>
+            </div>
+          </div>
+          <div id="dashDailyWrap" class="w-full h-[270px] rounded-2xl bg-rice/70 border border-timber/70 overflow-hidden">
+            <canvas id="dashDailyCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 flex flex-col">
+          <h3 class="font-serif text-lg font-black text-crimson-dark">三餐人數佔比</h3>
+          <p class="text-xs text-tea mb-2">早餐、中餐、晚餐比例分佈（不含素食）</p>
+          <div id="dashDonutWrap" class="w-full h-[210px] flex-1">
+            <canvas id="dashDonutCanvas"></canvas>
+          </div>
+          <div id="dashMealLegend" class="mt-2 grid grid-cols-3 gap-1.5 text-center text-xs"></div>
+        </div>
+      </div>
+
+      <!-- 重大課程彙整（自動帶入班隊人數） -->
+      <div class="bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-dashed border-timber">
+          <div>
+            <h3 class="font-serif text-lg font-black text-gold-dark">📌 重大課程彙整（自動帶入班隊人數）</h3>
+            <p class="text-xs text-tea mt-0.5">有填寫重大課程之班隊，自動帶入班隊人數並於此顯示，方便提前調度餐點份量</p>
+          </div>
+          <span id="dashMajorCourseBadge" class="px-3 py-1 rounded-full bg-gold-soft border border-gold/45 text-xs font-bold text-gold-dark">0 筆</span>
+        </div>
+        <div id="dashMajorCoursesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- 班隊上餐廳比率統計（公式：該週三餐最多人的那一餐 ÷ 班隊人數；素食獨立區分） -->
+      <div class="bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-dashed border-timber">
+          <div>
+            <h3 class="font-serif text-lg font-black text-crimson-dark">🥢 班隊上餐廳比率統計</h3>
+            <p class="text-xs text-tea mt-0.5">計算公式：<strong>用餐人數 ÷ 班隊人數</strong>（用餐人數取該週三餐最多人的那一餐，非平均人數）；素食獨立區分呈現</p>
+          </div>
+          <span id="dashOverallRateBadge" class="px-3 py-1 rounded-full bg-crimson-soft border border-crimson/35 text-xs font-bold text-crimson-dark">整體比率：—</span>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-timber">
+          <table class="w-full min-w-[680px] text-xs sm:text-sm text-center border-collapse">
+            <thead class="bg-bamboo text-ink font-bold">
+              <tr>
+                <th class="py-2.5 px-3 text-left">中隊 / 受訓班隊</th>
+                <th class="py-2.5 px-2">班隊人數</th>
+                <th class="py-2.5 px-2">統計天數</th>
+                <th class="py-2.5 px-2 text-crimson-dark">最多人那一餐</th>
+                <th class="py-2.5 px-3 text-left min-w-[160px]">上餐廳比率<br><span class="text-[10px] font-normal text-tea">(最多人那一餐 ÷ 班隊人數)</span></th>
+                <th class="py-2.5 px-2 text-jade-dark bg-jade-soft/60">素食（獨立區分）<br><span class="text-[10px] font-normal text-jade-dark/80">最高 / 累計 / 佔比</span></th>
+              </tr>
+            </thead>
+            <tbody id="dashClassAttendanceBody" class="divide-y divide-timber/60 bg-paper"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：班隊管理 ==================== -->
+    <section id="tab-classes" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-4 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
+        <h2 class="font-serif text-xl font-black text-crimson-dark pb-3 mb-4 border-b-2 border-dashed border-timber">新增受訓班隊</h2>
+        <form id="addClassForm" class="space-y-3.5">
+          <div>
+            <label for="clsName" class="block text-sm font-bold text-ink mb-1">班隊名稱 <span class="text-crimson">*</span></label>
+            <input id="clsName" type="text" required maxlength="80" placeholder="例如：基礎班第1期"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-rice border border-timber text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-crimson/60" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="clsSquadron" class="block text-sm font-bold text-ink mb-1">所屬接訓中隊 <span class="text-crimson">*</span></label>
+              <select id="clsSquadron" required
+                class="w-full px-3 py-2.5 rounded-xl bg-rice border border-timber text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-crimson/60">
+                <option value="">請選擇中隊</option>
+              </select>
+            </div>
+            <div>
+              <label for="clsHeadcount" class="block text-sm font-bold text-ink mb-1">預設班隊人數</label>
+              <input id="clsHeadcount" type="number" min="0" step="1" placeholder="選填，如 35"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-rice border border-timber text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-crimson/60" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="clsStartDate" class="block text-xs font-bold text-ink mb-1">受訓起始日期</label>
+              <input id="clsStartDate" type="date" min="2027-01-01" max="2027-12-31"
+                class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-xs" />
+            </div>
+            <div>
+              <label for="clsEndDate" class="block text-xs font-bold text-ink mb-1">受訓結束日期</label>
+              <input id="clsEndDate" type="date" min="2027-01-01" max="2027-12-31"
+                class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-xs" />
+            </div>
+          </div>
+          <p class="text-[11px] text-tea">設定受訓日期區間後，登記頁面將自動鎖定範圍外日期，不可點選。</p>
+          <div>
+            <label for="clsNote" class="block text-sm font-bold text-ink mb-1">備註（選填）</label>
+            <input id="clsNote" type="text" maxlength="200" placeholder="例如：梯次說明或特殊備註"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 border border-stone-300 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-crimson/50" />
+          </div>
+          <button type="submit" id="btnAddClassSubmit"
+            class="w-full py-2.5 rounded-2xl bg-crimson hover:bg-crimson-dark text-[#FFF8EC] font-bold text-sm shadow-card transition active:scale-95">
+            ＋ 新增班隊
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-8 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b-2 border-dashed border-timber">
+          <div>
+            <h2 class="font-serif text-xl font-black text-crimson-dark">各接訓中隊所屬班隊清單</h2>
+            <p class="text-xs text-tea mt-0.5">每個中隊可設定多個預設班隊；已有伙食紀錄的班隊禁止直接刪除</p>
+          </div>
+          <span id="totalClassesBadge" class="px-3 py-1 rounded-full bg-bamboo border border-timber text-xs font-bold">0 個班隊</span>
+        </div>
+        <div id="classesGroupedContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 5：國定假日設定 ==================== -->
+    <section id="tab-holidays" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-4 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6 space-y-4">
+        <h2 class="font-serif text-xl font-black text-crimson-dark pb-3 border-b-2 border-dashed border-timber">新增 2027 排除假日</h2>
+        <form id="addHolidayForm" class="space-y-3">
+          <div>
+            <label for="holDate" class="block text-sm font-bold text-ink mb-1">假日日期 <span class="text-crimson">*</span></label>
+            <input id="holDate" type="date" required min="2027-01-01" max="2027-12-31"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-rice border border-timber text-sm" />
+          </div>
+          <div>
+            <label for="holName" class="block text-sm font-bold text-ink mb-1">假日名稱 <span class="text-crimson">*</span></label>
+            <input id="holName" type="text" required maxlength="80" placeholder="例如：專案停訓補假"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-rice border border-timber text-sm" />
+          </div>
+          <div>
+            <label for="holNote" class="block text-sm font-bold text-ink mb-1">備註（選填）</label>
+            <input id="holNote" type="text" maxlength="120" placeholder="例如：依最新公告調整"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 border border-stone-300 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-2xl bg-crimson hover:bg-crimson-dark text-[#FFF8EC] font-bold text-sm transition">
+            ＋ 新增排除假日
+          </button>
+        </form>
+        <div class="pt-3 border-t border-dashed border-timber">
+          <button id="btnSeed2027Holidays" type="button"
+            class="w-full py-2 rounded-xl bg-gold-soft hover:bg-gold/25 border border-gold/50 text-gold-dark text-xs font-bold transition">
+            一鍵補齊 2027 年 17 天國定假日
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-timber">
+          <div>
+            <h2 class="font-serif text-xl font-black text-crimson-dark">2027 年國定假日排除清單</h2>
+            <p class="text-xs text-tea mt-0.5">列入下表的日期將自動從週一至週五工作日統計中排除</p>
+          </div>
+          <span id="holidayCountBadge" class="px-3 py-1 rounded-full bg-bamboo border border-timber text-xs font-bold">0 天</span>
+        </div>
+        <div id="currentMonthWeeksPreview" class="rounded-2xl bg-rice border border-timber p-3 text-xs text-ink"></div>
+        <div class="overflow-x-auto rounded-2xl border border-timber max-h-96 overflow-y-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-bamboo font-bold sticky top-0">
+              <tr>
+                <th class="py-2.5 px-3">日期</th>
+                <th class="py-2.5 px-3">假日名稱</th>
+                <th class="py-2.5 px-3">備註</th>
+                <th class="py-2.5 px-3 text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="holidaysTableBody" class="divide-y divide-timber/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 pb-8 text-center text-xs text-tea">
+    寶島大食堂・用心備膳 🏮 2027 年接訓單位伙食統計系統（資料即時同步 Google 試算表）
+  </footer>
+
+  <!-- 編輯單筆伙食紀錄彈窗 -->
+  <div id="editRecordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 backdrop-blur-sm">
+    <div class="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-dashed border-timber">
+        <h3 class="font-serif text-lg font-black text-crimson-dark">編輯伙食登記紀錄</h3>
+        <button type="button" id="btnCloseEditRec" class="w-8 h-8 rounded-full bg-bamboo hover:bg-timber text-ink font-bold">✕</button>
+      </div>
+      <form id="editRecordForm" class="space-y-3">
+        <input type="hidden" id="editRecId" />
+        <input type="hidden" id="editRecUnitType" value="學生" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editRecFiller" class="block text-xs font-bold text-ink mb-1">填寫人 <span class="text-crimson">*</span></label>
+            <input id="editRecFiller" type="text" required maxlength="50" placeholder="如：下士王小明"
+              class="w-full px-3 py-2 rounded-xl bg-stone-100 border border-stone-300 text-sm text-ink placeholder:text-stone-400 focus:bg-white" />
+          </div>
+          <div>
+            <label for="editRecDate" class="block text-xs font-bold text-ink mb-1">日期 <span class="text-crimson">*</span></label>
+            <select id="editRecDate" required class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-sm"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editRecSquadron" class="block text-xs font-bold text-ink mb-1"><span id="editRecSquadronLabel">接訓中隊</span> <span class="text-crimson">*</span></label>
+            <select id="editRecSquadron" required class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-sm"></select>
+          </div>
+          <div id="editRecClassWrap">
+            <label for="editRecClass" class="block text-xs font-bold text-ink mb-1">受訓班隊 <span class="text-crimson">*</span></label>
+            <select id="editRecClass" required class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-sm"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editRecClassHeadcount" class="block text-xs font-bold text-ink mb-1">班隊人數 <span class="text-crimson">*</span></label>
+            <input id="editRecClassHeadcount" type="number" min="1" step="1" required class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-sm font-bold" />
+          </div>
+          <div>
+            <label for="editRecVeg" class="block text-xs font-bold text-jade-dark mb-1">素食：</label>
+            <input id="editRecVeg" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-xl bg-jade-soft border border-jade/40 font-bold text-jade-dark text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="editRecBreakfast" class="block text-xs font-bold text-gold-dark mb-1">早餐(人)</label>
+            <input id="editRecBreakfast" type="number" min="0" step="1" class="w-full px-2 py-2 rounded-xl bg-rice border border-timber text-center font-bold text-sm" />
+          </div>
+          <div>
+            <label for="editRecLunch" class="block text-xs font-bold text-crimson mb-1">中餐(人)</label>
+            <input id="editRecLunch" type="number" min="0" step="1" class="w-full px-2 py-2 rounded-xl bg-rice border border-timber text-center font-bold text-sm" />
+          </div>
+          <div>
+            <label for="editRecDinner" class="block text-xs font-bold text-ink mb-1">晚餐(人) <span id="editRecDinnerLockNote" class="text-[10px] text-crimson hidden">(末日0)</span></label>
+            <input id="editRecDinner" type="number" min="0" step="1" class="w-full px-2 py-2 rounded-xl bg-rice border border-timber text-center font-bold text-sm disabled:bg-stone-200 disabled:text-stone-500" />
+          </div>
+        </div>
+        <div class="rounded-2xl bg-gold-soft/50 border border-gold/40 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="block text-xs font-bold text-ink">重大課程（不可超過受訓期間）</span>
+            <div class="flex items-center gap-1.5">
+              <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-paper border border-gold/50 text-[11px] font-bold text-ink cursor-pointer">
+                <input id="editMajorCourseNone" type="checkbox" class="accent-crimson w-3 h-3" /> 無
+              </label>
+              <button type="button" id="btnEditAddMajorCourse" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-gold text-white disabled:opacity-40">＋ 新增課程</button>
+            </div>
+          </div>
+          <div id="editMajorCoursesContainer" class="space-y-2"></div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="editRecSuggestion" class="block text-xs font-bold text-ink">伙食建議</label>
+          <div id="editSuggestionChecks" class="flex flex-wrap items-center gap-1.5">
+            <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rice border border-timber text-[11px] font-bold text-ink cursor-pointer">
+              <input type="checkbox" value="無" class="edit-sug-opt accent-crimson w-3 h-3" /> 無
+            </label>
+            <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-jade-soft/75 border border-jade/35 text-[11px] font-bold text-jade-dark cursor-pointer">
+              <input type="checkbox" value="用餐滿意" class="edit-sug-opt accent-jade w-3 h-3" /> 用餐滿意
+            </label>
+            <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gold-soft/80 border border-gold/45 text-[11px] font-bold text-gold-dark cursor-pointer">
+              <input type="checkbox" value="尚可加強" class="edit-sug-opt accent-gold w-3 h-3" /> 尚可加強
+            </label>
+          </div>
+          <input id="editRecSuggestion" type="text" maxlength="500" placeholder="個人口味、菜色或分量調整"
+            class="w-full px-3 py-2 rounded-xl bg-stone-100 border border-stone-300 text-sm focus:bg-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelEditRec" class="px-4 py-2 rounded-xl bg-bamboo text-ink text-sm font-bold">取消</button>
+          <button type="submit" id="btnSaveEditRec" class="px-5 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-sm font-bold">儲存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 編輯班隊彈窗 -->
+  <div id="editClassModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-dashed border-timber">
+        <h3 class="font-serif text-lg font-black text-crimson-dark">編輯受訓班隊</h3>
+        <button type="button" id="btnCloseEditCls" class="w-8 h-8 rounded-full bg-bamboo hover:bg-timber text-ink font-bold">✕</button>
+      </div>
+      <form id="editClassForm" class="space-y-3">
+        <input type="hidden" id="editClsId" />
+        <div>
+          <label for="editClsName" class="block text-xs font-bold text-ink mb-1">班隊名稱 <span class="text-crimson">*</span></label>
+          <input id="editClsName" type="text" required maxlength="80" class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="editClsSquadron" class="block text-xs font-bold text-ink mb-1">所屬接訓中隊 <span class="text-crimson">*</span></label>
+            <select id="editClsSquadron" required class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-sm"></select>
+          </div>
+          <div>
+            <label for="editClsHeadcount" class="block text-xs font-bold text-ink mb-1">預設班隊人數</label>
+            <input id="editClsHeadcount" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="editClsStart" class="block text-xs font-bold text-ink mb-1">受訓起始日期</label>
+            <input id="editClsStart" type="date" min="2027-01-01" max="2027-12-31" class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-xs" />
+          </div>
+          <div>
+            <label for="editClsEnd" class="block text-xs font-bold text-ink mb-1">受訓結束日期</label>
+            <input id="editClsEnd" type="date" min="2027-01-01" max="2027-12-31" class="w-full px-3 py-2 rounded-xl bg-rice border border-timber text-xs" />
+          </div>
+        </div>
+        <div>
+          <label for="editClsNote" class="block text-xs font-bold text-ink mb-1">備註</label>
+          <input id="editClsNote" type="text" maxlength="200" class="w-full px-3 py-2 rounded-xl bg-stone-100 border border-stone-300 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelEditCls" class="px-4 py-2 rounded-xl bg-bamboo text-ink text-sm font-bold">取消</button>
+          <button type="submit" id="btnSaveEditCls" class="px-5 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-sm font-bold">儲存班隊</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 通用確認彈窗（不使用 alert / confirm） -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-paper border-2 border-timber rounded-3xl shadow-plaque p-6">
+      <h3 id="confirmTitle" class="font-serif text-lg font-black text-crimson-dark mb-2">請確認操作</h3>
+      <p id="confirmMsg" class="text-sm text-tea mb-5 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl bg-bamboo text-ink text-sm font-bold">取消</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-sm font-bold">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示氣泡 Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] opacity-0 translate-y-2 transition-all duration-300 bg-ink text-[#FFF8EC] border border-[#E6C280]/50 px-5 py-2.5 rounded-full shadow-plaque text-sm font-bold max-w-[92vw] text-center"></div>
+
+  <script>
+    /*************************************************************************
+     * 總隊部餐廳・2027 年伙食統計表（前端 v3.6）
+     * 全程使用 Content-Type: text/plain 呼叫 Apps Script Web App API
+     *************************************************************************/
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwlvDyOzU1S-5cxNSgLs8AEYakN0-hCk3xF23W-DjN0FXrcPoIvPioaeqwwCWPQVSVU/exec';
+    const FILLER_CACHE_KEY = 'meal_stats_2027_last_filler';
+
+    const state = {
+      activeTab: 'register',
+      activeMonth: 1,
+      defaultMonth: 1,
+      meta: {
+        unitTypes: ['學生', '建制'],
+        squadrons: ['員大員一', '員大員二', '員大一中', '員大二中', '員大三中'],
+        staffUnits: ['總隊部', '員大', '學大', '防訓'],
+        weeks: [],
+        validWorkdays: [],
+        holidays: [],
+        allHolidays: [],
+      },
+      classes: [],
+      classesBySquadron: {},
+      records: [],
+      weeklySummary: null,
+      dashboard: null,
+      dashChartMode: 'meals', // 'meals' | 'veg'
+      dashMatrixWeekKey: '',
+      dashSelectedMeal: 'breakfast', // 'breakfast' | 'lunch' | 'dinner' | 'vegCount'
+      dashUnitFilter: 'all', // 'all' | '學生' | '建制'
+      confirmCb: null,
+      loading: false,
+    };
+
+    /* ================= API 通訊核心（text/plain 防 CORS） ================= */
+    async function callApi(action, payload = {}) {
+      const body = JSON.stringify({ action, ...payload });
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body,
+      });
+      if (!res.ok) throw new Error(`伺服器回應異常（HTTP ${res.status}）`);
+      const data = await res.json();
+      if (!data || data.ok === false) {
+        throw new Error(data?.error || '操作失敗，請稍後再試。');
+      }
+      return data;
+    }
+
+    function setConnectionStatus(status, text) {
+      const dot = document.getElementById('connDot');
+      const label = document.getElementById('connText');
+      label.textContent = text;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        status === 'ok' ? 'bg-emerald-400' :
+        status === 'err' ? 'bg-rose-400' : 'bg-amber-300 animate-pulse'
+      );
+    }
+
+    function setRefreshSpinning(active) {
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.toggle('animate-spin', Boolean(active));
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.toggle('bg-crimson-dark', isError);
+      el.classList.toggle('bg-ink', !isError);
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    function openConfirm(title, msg, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMsg').textContent = msg;
+      state.confirmCb = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      state.confirmCb = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    /* ================= 載入全站初始資料 ================= */
+    async function loadInitData(monthOverride) {
+      state.loading = true;
+      setRefreshSpinning(true);
+      setConnectionStatus('loading', '同步試算表中…');
+      try {
+        const params = monthOverride ? { month: monthOverride } : {};
+        const data = await callApi('init', params);
+        state.meta = data.meta || state.meta;
+        state.activeMonth = Number(state.meta.activeMonth || state.meta.month || 1);
+        state.defaultMonth = Number(state.meta.defaultMonth || 1);
+        state.classes = data.classes || [];
+        state.classesBySquadron = data.classesBySquadron || {};
+        state.records = data.records || [];
+        state.weeklySummary = data.weeklySummary || null;
+        state.dashboard = data.dashboard || null;
+
+        document.getElementById('activeMonthSelect').value = String(state.activeMonth);
+        document.getElementById('headerWorkdayMeta').textContent =
+          `2027 年 ${state.activeMonth} 月・共 ${state.meta.weeks.length} 週 / ${state.meta.totalWorkdays || 0} 個工作日（已排除 ${(state.meta.holidays || []).length} 天國定假日）`;
+        document.getElementById('migrationBanner').classList.toggle('hidden', !state.meta.needsMigration);
+
+        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '3.6'}・即時同步`);
+        renderAllViews();
+      } catch (err) {
+        setConnectionStatus('err', '連線失敗');
+        showToast(err.message || '無法連線至 Google Apps Script API', true);
+      } finally {
+        state.loading = false;
+        setRefreshSpinning(false);
+      }
+    }
+
+    function fillSquadronSelect(selectEl, includeAllLabel = '', includeStaff = false) {
+      const prev = selectEl.value;
+      const opts = [];
+      if (includeAllLabel) opts.push(`<option value="">${includeAllLabel}</option>`);
+      else opts.push(`<option value="">請選擇接訓中隊</option>`);
+      (state.meta.squadrons || []).forEach(sq => {
+        opts.push(`<option value="${esc(sq)}">${esc(sq)}</option>`);
+      });
+      if (includeStaff) {
+        (state.meta.staffUnits || ['總隊部', '員大', '學大', '防訓']).forEach(su => {
+          opts.push(`<option value="${esc(su)}">${esc(su)}（建制）</option>`);
+        });
+      }
+      selectEl.innerHTML = opts.join('');
+      if ([...selectEl.options].some(o => o.value === prev)) selectEl.value = prev;
+    }
+
+    function fillStaffUnitSelect(selectEl) {
+      const prev = selectEl.value;
+      const units = state.meta.staffUnits || ['總隊部', '員大', '學大', '防訓'];
+      selectEl.innerHTML = '<option value="">請選擇建制單位</option>' +
+        units.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+      if ([...selectEl.options].some(o => o.value === prev)) selectEl.value = prev;
+    }
+
+    function getSelectedUnitType() {
+      const checked = document.querySelector('input[name="regUnitType"]:checked');
+      return checked ? checked.value : '學生';
+    }
+
+    function syncUnitTypeUI() {
+      const unitType = getSelectedUnitType();
+      const isStaff = unitType === '建制';
+      document.getElementById('studentUnitBlock').classList.toggle('hidden', isStaff);
+      document.getElementById('staffUnitBlock').classList.toggle('hidden', !isStaff);
+      document.getElementById('regSquadron').required = !isStaff;
+      document.getElementById('regClass').required = !isStaff;
+      document.getElementById('regStaffUnit').required = isStaff;
+      document.getElementById('regHeadcountLabel').textContent = isStaff ? '人數：' : '班隊人數：';
+      renderWeekDayInputs();
+      applyMajorCourseDateBounds('majorCoursesContainer', isStaff ? null : getClassById(document.getElementById('regClass').value));
+      syncMajorCourseHcBadge();
+    }
+
+    function syncMajorCourseHcBadge() {
+      const badge = document.getElementById('regMajorCourseHcBadge');
+      if (!badge) return;
+      const hc = parseInt(document.getElementById('regClassHeadcount').value || '0', 10) || 0;
+      const label = getSelectedUnitType() === '建制' ? '建制人數' : '班隊人數';
+      badge.textContent = hc > 0 ? `自動帶入${label}：${hc} 人` : `自動帶入${label}：尚未填寫`;
+    }
+
+    /* ================= 分頁切換 ================= */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `tab-btn px-3 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5 ${
+          btn.dataset.tab === 'holidays' ? 'col-span-2 sm:col-span-1 ' : ''
+        }` + (active
+          ? 'bg-crimson text-[#FFF8EC] shadow-card'
+          : 'text-tea hover:bg-bamboo hover:text-ink');
+      });
+      if (tabName === 'dashboard') {
+        requestAnimationFrame(() => renderDashboardCharts());
+      }
+    }
+
+    /* ================= 輔助函式：班隊日期區間與重大課程區間 ================= */
+    function getClassById(id) {
+      return state.classes.find(c => c.classId === id) || null;
+    }
+
+    function isDateInClassRange(ymd, cls) {
+      if (!cls) return true;
+      if (cls.startDate && ymd < cls.startDate) return false;
+      if (cls.endDate && ymd > cls.endDate) return false;
+      return true;
+    }
+
+    function formatRangeText(start, end) {
+      if (!start && !end) return '';
+      if (start === end) return start;
+      return `${start} ～ ${end}`;
+    }
+
+    function fillWeekSelect(selectEl, includeAllLabel = '') {
+      const prev = selectEl.value;
+      const opts = [];
+      if (includeAllLabel) opts.push(`<option value="">${includeAllLabel}</option>`);
+      (state.meta.weeks || []).forEach(w => {
+        opts.push(`<option value="${esc(w.weekKey)}">${esc(w.displayLabel || w.weekLabel)}</option>`);
+      });
+      if (!opts.length) opts.push(`<option value="">本月無工作日</option>`);
+      selectEl.innerHTML = opts.join('');
+      if ([...selectEl.options].some(o => o.value === prev)) {
+        selectEl.value = prev;
+      } else if (!includeAllLabel && state.meta.weeks.length) {
+        selectEl.value = state.meta.weeks[0].weekKey;
+      }
+    }
+
+    /* ================= 視圖 1：伙食登記 ================= */
+    function renderRegisterSection() {
+      fillWeekSelect(document.getElementById('regWeek'));
+      fillSquadronSelect(document.getElementById('regSquadron'));
+      fillStaffUnitSelect(document.getElementById('regStaffUnit'));
+      fillWeekSelect(document.getElementById('filterRecWeek'), '全部週次');
+      fillSquadronSelect(document.getElementById('filterRecSquadron'), '全部單位／中隊', true);
+      syncFilterClassSelect('filterRecSquadron', 'filterRecClass', '全部班隊');
+      syncRegisterClasses();
+      syncUnitTypeUI();
+      renderRecordsTable();
+    }
+
+    function syncRegisterClasses() {
+      const sq = document.getElementById('regSquadron').value;
+      const clsSel = document.getElementById('regClass');
+      const prev = clsSel.value;
+      if (!sq) {
+        clsSel.innerHTML = '<option value="">請先選擇接訓中隊</option>';
+        document.getElementById('regClassRangeHint').textContent = '';
+        return;
+      }
+      const list = state.classesBySquadron[sq] || [];
+      if (!list.length) {
+        clsSel.innerHTML = '<option value="">此中隊尚未建立班隊（請先至班隊管理新增）</option>';
+        document.getElementById('regClassRangeHint').textContent = '';
+        return;
+      }
+      clsSel.innerHTML = '<option value="">請選擇受訓班隊</option>' + list.map(c => {
+        const rangeTag = (c.startDate && c.endDate) ? `（${c.startDate.slice(5)}～${c.endDate.slice(5)}）` : '';
+        return `<option value="${esc(c.classId)}">${esc(c.className)}${esc(rangeTag)}</option>`;
+      }).join('');
+      if (list.some(c => c.classId === prev)) clsSel.value = prev;
+      updateClassRangeHintAndLock();
+    }
+
+    function updateClassRangeHintAndLock() {
+      const cls = getClassById(document.getElementById('regClass').value);
+      const hint = document.getElementById('regClassRangeHint');
+      if (!cls) {
+        hint.textContent = '';
+      } else {
+        if (cls.headcount > 0) {
+          document.getElementById('regClassHeadcount').value = cls.headcount;
+        }
+        if (cls.startDate && cls.endDate) {
+          hint.innerHTML = `受訓日期區間：<strong class="text-crimson-dark">${esc(cls.startDate)} ～ ${esc(cls.endDate)}</strong>（範圍外日期已鎖定不可填寫）`;
+        } else {
+          hint.textContent = '此班隊未限制受訓日期區間，2027 年工作日皆可填寫。';
+        }
+      }
+      renderWeekDayInputs();
+      applyMajorCourseDateBounds('majorCoursesContainer', cls);
+      syncMealInputMaxBounds();
+    }
+
+    function syncMealInputMaxBounds() {
+      const hc = parseInt(document.getElementById('regClassHeadcount').value || '0', 10) || 0;
+      document.querySelectorAll('#weekDaysInputContainer .meal-num').forEach(inp => {
+        if (hc > 0) inp.max = String(hc);
+        else inp.removeAttribute('max');
+      });
+      syncMajorCourseHcBadge();
+    }
+
+    function syncEditMealMaxBounds() {
+      const hc = parseInt(document.getElementById('editRecClassHeadcount').value || '0', 10) || 0;
+      ['editRecBreakfast', 'editRecLunch', 'editRecDinner'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        if (hc > 0) inp.max = String(hc);
+        else inp.removeAttribute('max');
+      });
+    }
+
+    function applyMajorCourseDateBounds(containerId, cls) {
+      const minD = (cls && cls.startDate) ? cls.startDate : '2027-01-01';
+      const maxD = (cls && cls.endDate) ? cls.endDate : '2027-12-31';
+      document.querySelectorAll(`#${containerId} .mc-start, #${containerId} .mc-end`).forEach(inp => {
+        inp.min = minD;
+        inp.max = maxD;
+      });
+    }
+
+    function toggleMajorCourseNoneState(checkboxId, containerId, addBtnId) {
+      const isNone = document.getElementById(checkboxId).checked;
+      const container = document.getElementById(containerId);
+      const addBtn = document.getElementById(addBtnId);
+      addBtn.disabled = isNone;
+      container.classList.toggle('opacity-45', isNone);
+      container.classList.toggle('pointer-events-none', isNone);
+      container.querySelectorAll('input, button').forEach(el => { el.disabled = isNone; });
+    }
+
+    /* ================= 動態多筆重大課程項目（可自由新增第 2、3 個…） ================= */
+    function renderMajorCourseCardHtml(index, item = {}, isEditModal = false, cls = null) {
+      const idxLabel = `重大課程 ${index + 1}`;
+      const minD = (cls && cls.startDate) ? cls.startDate : '2027-01-01';
+      const maxD = (cls && cls.endDate) ? cls.endDate : '2027-12-31';
+      return `
+        <div class="mc-item rounded-xl bg-paper border border-gold/45 p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="mc-title text-xs font-bold text-gold-dark">${idxLabel}</span>
+            <div class="flex items-center gap-1.5">
+              ${!isEditModal ? `<button type="button" class="btn-mc-week text-[11px] font-bold px-2 py-0.5 rounded-lg bg-gold-soft hover:bg-gold/25 text-gold-dark border border-gold/40">帶入本週區間</button>` : ''}
+              ${index > 0 ? `<button type="button" class="btn-mc-remove text-[11px] font-bold px-2 py-0.5 rounded-lg bg-crimson-soft hover:bg-crimson text-crimson-dark hover:text-white transition">移除</button>` : ''}
+            </div>
+          </div>
+          <input type="text" maxlength="200" value="${esc(item.name || '')}"
+            placeholder="實彈射擊-地點、戰鬥教練、夜教"
+            class="mc-name w-full px-3 py-2 rounded-xl bg-stone-100 border border-stone-300 text-xs sm:text-sm text-ink placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-tea shrink-0">起</span>
+              <input type="date" min="${esc(minD)}" max="${esc(maxD)}" value="${esc(item.startDate || '')}"
+                class="mc-start w-full px-2.5 py-1.5 rounded-xl bg-rice border border-timber text-xs text-ink" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-tea shrink-0">訖</span>
+              <input type="date" min="${esc(minD)}" max="${esc(maxD)}" value="${esc(item.endDate || '')}"
+                class="mc-end w-full px-2.5 py-1.5 rounded-xl bg-rice border border-timber text-xs text-ink" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindMajorCourseContainerEvents(containerEl, isEditModal = false) {
+      const renumber = () => {
+        containerEl.querySelectorAll('.mc-item').forEach((card, idx) => {
+          const t = card.querySelector('.mc-title');
+          if (t) t.textContent = `重大課程 ${idx + 1}`;
+        });
+      };
+      containerEl.querySelectorAll('.btn-mc-week').forEach(btn => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const wk = (state.meta.weeks || []).find(w => w.weekKey === document.getElementById('regWeek').value);
+          if (!wk) return;
+          const cls = getClassById(document.getElementById('regClass').value);
+          let sDate = wk.startDate;
+          let eDate = wk.endDate;
+          if (cls && cls.startDate && sDate < cls.startDate) sDate = cls.startDate;
+          if (cls && cls.endDate && eDate > cls.endDate) eDate = cls.endDate;
+          if (sDate > eDate) {
+            showToast('本週日期皆超出此班隊受訓期間，無法帶入', true);
+            return;
+          }
+          const card = btn.closest('.mc-item');
+          card.querySelector('.mc-start').value = sDate;
+          card.querySelector('.mc-end').value = eDate;
+          showToast(`已帶入區間 ${sDate} ～ ${eDate}`);
+        });
+      });
+      containerEl.querySelectorAll('.btn-mc-remove').forEach(btn => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          btn.closest('.mc-item')?.remove();
+          renumber();
+        });
+      });
+    }
+
+    function resetMajorCoursesContainer(containerId, items = [], isEditModal = false) {
+      const el = document.getElementById(containerId);
+      const cls = isEditModal
+        ? getClassById(document.getElementById('editRecClass').value)
+        : getClassById(document.getElementById('regClass').value);
+      const list = items && items.length ? items : [{ name: '', startDate: '', endDate: '' }];
+      el.innerHTML = list.map((it, idx) => renderMajorCourseCardHtml(idx, it, isEditModal, cls)).join('');
+      bindMajorCourseContainerEvents(el, isEditModal);
+    }
+
+    function appendMajorCourseItem(containerId, isEditModal = false) {
+      const el = document.getElementById(containerId);
+      const cls = isEditModal
+        ? getClassById(document.getElementById('editRecClass').value)
+        : getClassById(document.getElementById('regClass').value);
+      const idx = el.querySelectorAll('.mc-item').length;
+      el.insertAdjacentHTML('beforeend', renderMajorCourseCardHtml(idx, {}, isEditModal, cls));
+      bindMajorCourseContainerEvents(el, isEditModal);
+    }
+
+    function collectMajorCourses(containerId, cls, noneCheckboxId) {
+      if (noneCheckboxId && document.getElementById(noneCheckboxId)?.checked) {
+        return { ok: true, items: [], isNone: true };
+      }
+      const items = [];
+      const cards = document.querySelectorAll(`#${containerId} .mc-item`);
+      for (let i = 0; i < cards.length; i++) {
+        const name = cards[i].querySelector('.mc-name').value.trim();
+        const startDate = cards[i].querySelector('.mc-start').value;
+        const endDate = cards[i].querySelector('.mc-end').value;
+        if (!name && !startDate && !endDate) continue;
+        if ((startDate && !endDate) || (!startDate && endDate)) {
+          return { ok: false, error: `第 ${i + 1} 個重大課程：日期區間請同時選擇起、訖日，或兩欄皆留空` };
+        }
+        if (startDate && endDate && startDate > endDate) {
+          return { ok: false, error: `第 ${i + 1} 個重大課程：起始日期不可晚於結束日期` };
+        }
+        if (cls && startDate && (!isDateInClassRange(startDate, cls) || !isDateInClassRange(endDate, cls))) {
+          return { ok: false, error: `第 ${i + 1} 個重大課程：日期不可超過「${cls.className}」受訓期間（${cls.startDate} ～ ${cls.endDate}）` };
+        }
+        if (startDate && !name) {
+          return { ok: false, error: `第 ${i + 1} 個重大課程：已選擇日期區間，請填寫重大課程內容` };
+        }
+        items.push({ name, startDate, endDate });
+      }
+      return { ok: true, items, isNone: false };
+    }
+
+    /* ================= 伙食建議快選（無 / 用餐滿意 / 尚可加強）組合與解析 ================= */
+    function bindSuggestionChecks(selector) {
+      const boxes = [...document.querySelectorAll(selector)];
+      boxes.forEach(box => {
+        box.addEventListener('change', () => {
+          if (box.value === '無' && box.checked) {
+            boxes.forEach(other => { if (other !== box) other.checked = false; });
+          } else if (box.value !== '無' && box.checked) {
+            const noneBox = boxes.find(b => b.value === '無');
+            if (noneBox) noneBox.checked = false;
+          }
+        });
+      });
+    }
+
+    function composeSuggestionValue(checkboxSelector, textInputId) {
+      const checked = [...document.querySelectorAll(checkboxSelector)].filter(b => b.checked).map(b => b.value);
+      const text = document.getElementById(textInputId).value.trim();
+      if (checked.includes('無') && !text) return '無';
+      const tags = checked.filter(v => v !== '無');
+      if (tags.length && text) return `【${tags.join('、')}】${text}`;
+      if (tags.length) return tags.join('、');
+      return text;
+    }
+
+    function hydrateSuggestionFields(rawStr, checkboxSelector, textInputId) {
+      const boxes = [...document.querySelectorAll(checkboxSelector)];
+      boxes.forEach(b => { b.checked = false; });
+      const s = String(rawStr || '').trim();
+      if (!s) {
+        document.getElementById(textInputId).value = '';
+        return;
+      }
+      if (s === '無') {
+        const noneBox = boxes.find(b => b.value === '無');
+        if (noneBox) noneBox.checked = true;
+        document.getElementById(textInputId).value = '';
+        return;
+      }
+      let rest = s;
+      const m = s.match(/^【([^】]+)】(.*)$/);
+      if (m) {
+        const tagParts = m[1].split('、');
+        boxes.forEach(b => { if (tagParts.includes(b.value)) b.checked = true; });
+        rest = m[2].trim();
+      } else {
+        const exactParts = s.split('、');
+        const allKnown = exactParts.every(p => ['用餐滿意', '尚可加強'].includes(p));
+        if (allKnown) {
+          boxes.forEach(b => { if (exactParts.includes(b.value)) b.checked = true; });
+          rest = '';
+        }
+      }
+      document.getElementById(textInputId).value = rest;
+    }
+
+    function renderWeekDayInputs() {
+      const container = document.getElementById('weekDaysInputContainer');
+      const weekKey = document.getElementById('regWeek').value;
+      const week = (state.meta.weeks || []).find(w => w.weekKey === weekKey);
+      const isStaff = getSelectedUnitType() === '建制';
+      const cls = isStaff ? null : getClassById(document.getElementById('regClass').value);
+
+      if (!week) {
+        container.innerHTML = '<div class="text-xs text-tea p-3 rounded-xl bg-rice border border-timber">本月無可登記的工作日。</div>';
+        return;
+      }
+
+      const slots = week.slots || week.days.map(d => ({ ...d, isWorkday: true, isInMonth: true, isHoliday: false }));
+      container.innerHTML = slots.map(slot => {
+        const inRange = isDateInClassRange(slot.date, cls);
+        const editable = slot.isWorkday && inRange;
+        const isLastDay = Boolean(slot.isLastWorkdayOfWeek) || (slot.date === week.endDate);
+        let lockReason = '';
+        if (!slot.isInMonth) lockReason = '非本月';
+        else if (slot.isHoliday) lockReason = `國定假日：${slot.holidayName}`;
+        else if (!inRange) lockReason = '超出班隊受訓區間';
+
+        if (!editable) {
+          return `
+            <div class="rounded-xl bg-stone-100/90 border border-stone-200 px-3 py-2 flex items-center justify-between text-xs text-stone-400">
+              <span class="font-bold">${esc(slot.weekdayFull || ('星期' + slot.weekdayLabel))}（${esc(slot.shortDate)}）</span>
+              <span class="px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-500 text-[11px]">已鎖定・${esc(lockReason)}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="day-row rounded-xl bg-rice/80 border border-timber px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-date="${esc(slot.date)}">
+            <div class="text-xs font-bold text-ink min-w-[112px]">
+              ${esc(slot.weekdayFull || ('星期' + slot.weekdayLabel))}
+              <span class="text-crimson ml-0.5">(${esc(slot.shortDate)})</span>
+              ${isLastDay ? `<div class="text-[10px] font-normal text-crimson-dark">末日・晚餐固定0</div>` : ''}
+            </div>
+            <div class="grid grid-cols-3 gap-2 flex-1">
+              <label class="flex items-center gap-1 text-xs font-medium text-gold-dark">
+                <span class="shrink-0">早餐</span>
+                <input type="number" min="0" step="1" data-meal="breakfast" placeholder="0"
+                  class="meal-num w-full px-2 py-1 rounded-lg bg-paper border border-timber text-center font-bold text-ink focus:outline-none focus:ring-2 focus:ring-gold" />
+                <span class="shrink-0 text-tea">人</span>
+              </label>
+              <label class="flex items-center gap-1 text-xs font-medium text-crimson-dark">
+                <span class="shrink-0">中餐</span>
+                <input type="number" min="0" step="1" data-meal="lunch" placeholder="0"
+                  class="meal-num w-full px-2 py-1 rounded-lg bg-paper border border-timber text-center font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60" />
+                <span class="shrink-0 text-tea">人</span>
+              </label>
+              <label class="flex items-center gap-1 text-xs font-medium ${isLastDay ? 'text-stone-400' : 'text-ink'}">
+                <span class="shrink-0">晚餐</span>
+                <input type="number" min="0" step="1" data-meal="dinner" value="${isLastDay ? '0' : ''}" placeholder="0" ${isLastDay ? 'disabled readonly title="每週最後一天晚餐固定為 0，不可填寫"' : ''}
+                  class="meal-num w-full px-2 py-1 rounded-lg border text-center font-bold ${isLastDay ? 'bg-stone-200 border-stone-300 text-stone-500 cursor-not-allowed' : 'bg-paper border-timber text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60'}" />
+                <span class="shrink-0 text-tea">人</span>
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+      syncMealInputMaxBounds();
+    }
+
+    function syncFilterClassSelect(sqSelectId, clsSelectId, allLabel) {
+      const sq = document.getElementById(sqSelectId).value;
+      const clsSel = document.getElementById(clsSelectId);
+      const prev = clsSel.value;
+      const list = sq ? (state.classesBySquadron[sq] || []) : state.classes;
+      clsSel.innerHTML = `<option value="">${allLabel}</option>` + list.map(c =>
+        `<option value="${esc(c.classId)}">${esc(c.className)}（${esc(c.defaultSquadron)}）</option>`
+      ).join('');
+      if ([...clsSel.options].some(o => o.value === prev)) clsSel.value = prev;
+    }
+
+    function getFilteredRecords() {
+      const w = document.getElementById('filterRecWeek').value;
+      const sq = document.getElementById('filterRecSquadron').value;
+      const cid = document.getElementById('filterRecClass').value;
+      return state.records.filter(r => {
+        if (w && r.weekKey !== w) return false;
+        if (sq && r.squadron !== sq) return false;
+        if (cid && r.classId !== cid) return false;
+        return true;
+      });
+    }
+
+    function renderRecordsTable() {
+      const list = getFilteredRecords();
+      document.getElementById('recordsCountBadge').textContent = `${list.length} 筆`;
+      const tbody = document.getElementById('recordsTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-tea">目前沒有符合條件的伙食登記紀錄</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(r => {
+        const mcList = (Array.isArray(r.majorCourses) && r.majorCourses.length)
+          ? r.majorCourses
+          : (r.majorCourse ? [{ name: r.majorCourse, startDate: r.majorCourseStart, endDate: r.majorCourseEnd }] : []);
+        const mcHtml = mcList.map(mc => {
+          const rg = formatRangeText(mc.startDate, mc.endDate);
+          return `<div class="text-gold-dark font-medium">📌 ${esc(mc.name)}${rg ? ` <span class="text-[10px] text-tea">(${esc(rg)})</span>` : ''}</div>`;
+        }).join('');
+        const sugHtml = r.suggestion
+          ? `<div class="text-tea truncate max-w-[160px]" title="${esc(r.suggestion)}">💬 ${esc(r.suggestion)}</div>`
+          : '';
+        return `
+          <tr class="hover:bg-rice/70 transition">
+            <td class="py-2.5 px-2.5 whitespace-nowrap">
+              <div class="font-bold text-ink">${esc(r.date)} (${esc(r.weekdayLabel)})</div>
+              <div class="text-[11px] text-crimson-dark font-medium">${esc(r.filler || '未填寫人')}</div>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-crimson-soft text-crimson-dark font-bold text-[10px]">${esc(r.squadron)}</span>
+              <div class="font-bold text-ink mt-0.5">${esc(r.className)}${r.classHeadcount > 0 ? ` <span class="text-[10px] font-normal text-tea">(${r.classHeadcount}人)</span>` : ''}</div>
+            </td>
+            <td class="py-2.5 px-2 text-center font-bold text-gold-dark tabular-nums">${r.breakfast}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-crimson tabular-nums">${r.lunch}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-ink tabular-nums">${r.dinner}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-jade-dark tabular-nums">${r.vegCount}</td>
+            <td class="py-2.5 px-2 text-[11px]">${mcHtml}${sugHtml || (!mcHtml ? '<span class="text-stone-400">—</span>' : '')}</td>
+            <td class="py-2.5 px-2 text-center whitespace-nowrap">
+              <button type="button" data-edit-rec="${esc(r.recordId)}" class="px-2 py-1 rounded-lg bg-bamboo hover:bg-timber text-ink font-bold mr-1">編輯</button>
+              <button type="button" data-del-rec="${esc(r.recordId)}" class="px-2 py-1 rounded-lg bg-crimson-soft hover:bg-crimson text-crimson-dark hover:text-white font-bold transition">刪除</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-edit-rec]').forEach(btn => {
+        btn.addEventListener('click', () => openEditRecordModal(btn.dataset.editRec));
+      });
+      tbody.querySelectorAll('[data-del-rec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.records.find(x => x.recordId === btn.dataset.delRec);
+          if (!rec) return;
+          openConfirm('刪除伙食紀錄', `確定要刪除 ${rec.date} ${rec.squadron}「${rec.className}」（填寫人：${rec.filler || '未填'}）的紀錄嗎？`, async () => {
+            try {
+              const res = await callApi('deleteRecord', { recordId: rec.recordId });
+              showToast(res.message || '已刪除紀錄');
+              await loadInitData(state.activeMonth);
+            } catch (err) {
+              showToast(err.message, true);
+            }
+          });
+        });
+      });
+    }
+
+    /* ================= 視圖 2：週次統計總覽 ================= */
+    async function refreshWeeklySummary() {
+      try {
+        const res = await callApi('getWeeklySummary', {
+          month: state.activeMonth,
+          weekKey: document.getElementById('weeklyFilterWeek').value,
+          squadron: document.getElementById('weeklyFilterSquadron').value,
+          classId: document.getElementById('weeklyFilterClass').value,
+        });
+        state.weeklySummary = res;
+        renderWeeklySummaryView();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function renderWeeklySummaryView() {
+      const ws = state.weeklySummary;
+      if (!ws) return;
+
+      const alertEl = document.getElementById('weeklyExcludedAlert');
+      if (ws.excludedRecordsCount > 0) {
+        alertEl.textContent = `⚠ 提醒：本月有 ${ws.excludedRecordsCount} 筆紀錄落在國定假日或非工作日，已自動排除不計入週統計。`;
+        alertEl.classList.remove('hidden');
+      } else {
+        alertEl.classList.add('hidden');
+      }
+
+      const container = document.getElementById('weeklyTablesContainer');
+      if (!ws.weeks || !ws.weeks.length) {
+        container.innerHTML = '<div class="text-sm text-tea text-center py-8">目前沒有可顯示的週次統計資料。</div>';
+      } else {
+        container.innerHTML = ws.weeks.map(w => `
+          <div class="rounded-2xl border border-timber overflow-hidden">
+            <div class="bg-gradient-to-r from-[#8B1E20] to-[#A63435] text-[#FFF8EC] px-4 py-2.5 flex items-center justify-between">
+              <span class="font-serif font-bold text-sm">${esc(w.displayLabel || w.weekLabel)}</span>
+              <span class="text-xs text-[#F8DFAA]">素食累計 ${w.weekTotals.vegTotal} 人</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-center border-collapse">
+                <thead class="bg-bamboo text-ink font-bold">
+                  <tr>
+                    <th class="py-2 px-3 text-left">日期</th>
+                    <th class="py-2 px-2 text-gold-dark">早餐</th>
+                    <th class="py-2 px-2 text-crimson">中餐</th>
+                    <th class="py-2 px-2 text-ink">晚餐</th>
+                    <th class="py-2 px-2 text-jade-dark">素食（獨立）</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-timber/60 bg-paper">
+                  ${w.days.map(d => `
+                    <tr class="hover:bg-rice/60">
+                      <td class="py-2 px-3 text-left font-bold">${esc(d.date)}（${esc(d.weekdayLabel)}）</td>
+                      <td class="py-2 px-2 font-bold text-gold-dark tabular-nums">${d.breakfast}</td>
+                      <td class="py-2 px-2 font-bold text-crimson tabular-nums">${d.lunch}</td>
+                      <td class="py-2 px-2 font-bold text-ink tabular-nums">${d.dinner}</td>
+                      <td class="py-2 px-2 font-bold text-jade-dark tabular-nums">${d.vegCount}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+                <tfoot class="bg-bamboo/65 font-black border-t border-timber">
+                  <tr>
+                    <td class="py-2.5 px-3 text-left">本週小計</td>
+                    <td class="py-2.5 px-2 text-gold-dark tabular-nums">${w.weekTotals.breakfast}</td>
+                    <td class="py-2.5 px-2 text-crimson tabular-nums">${w.weekTotals.lunch}</td>
+                    <td class="py-2.5 px-2 text-ink tabular-nums">${w.weekTotals.dinner}</td>
+                    <td class="py-2.5 px-2 text-jade-dark tabular-nums">${w.weekTotals.vegTotal}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const majors = ws.majorCourses || [];
+      document.getElementById('weeklyMajorCount').textContent = `${majors.length} 筆`;
+      document.getElementById('weeklyMajorCoursesList').innerHTML = majors.length ? majors.map(m => {
+        const range = formatRangeText(m.majorCourseStart, m.majorCourseEnd);
+        return `
+          <div class="rounded-2xl bg-gold-soft/55 border border-gold/40 p-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+              <span class="font-bold text-ink">${esc(m.date)}（${esc(m.weekdayLabel)}）· ${esc(m.squadron)}「${esc(m.className)}」</span>
+              <span class="px-2 py-0.5 rounded-full bg-paper border border-gold/45 font-bold text-crimson-dark">人數：${m.classHeadcount || 0} 人</span>
+            </div>
+            <div class="font-bold text-gold-dark text-sm">${esc(m.majorCourse)}</div>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-tea mt-0.5">
+              <span>${range ? `課程區間：${esc(range)}` : '課程區間：當日'}</span>
+              <span>填寫人：${esc(m.filler || '未填')}</span>
+            </div>
+          </div>
+        `;
+      }).join('') : '<p class="text-xs text-tea text-center py-6">目前無重大課程登錄</p>';
+
+      const sugs = ws.suggestions || [];
+      document.getElementById('weeklySuggestionCount').textContent = `${sugs.length} 筆`;
+      document.getElementById('weeklySuggestionsList').innerHTML = sugs.length ? sugs.map(s => `
+        <div class="rounded-2xl bg-crimson-soft/45 border border-crimson/25 p-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+            <span class="font-bold text-ink">${esc(s.date)}（${esc(s.weekdayLabel)}）· ${esc(s.squadron)}「${esc(s.className)}」</span>
+            <span class="text-[11px] text-tea">填寫人：${esc(s.filler || '未填')}</span>
+          </div>
+          <div class="text-crimson-dark font-medium leading-relaxed">${esc(s.suggestion)}</div>
+        </div>
+      `).join('') : '<p class="text-xs text-tea text-center py-6">目前無實質伙食建議（已自動略過空白與「無」）</p>';
+    }
+
+    /* ================= 視圖 3：統計儀表板 ================= */
+    async function refreshDashboard(params = {}) {
+      try {
+        const res = await callApi('getDashboard', { month: state.activeMonth, ...params });
+        state.dashboard = res;
+        renderDashboardView();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function renderDashboardView() {
+      const dash = state.dashboard;
+      if (!dash) return;
+      const k = dash.kpis || {};
+      const fr = dash.filterRange || {};
+      if (fr.startDate) document.getElementById('dashStartDate').value = fr.startDate;
+      if (fr.endDate) document.getElementById('dashEndDate').value = fr.endDate;
+
+      const qBtns = document.getElementById('dashWeekQuickBtns');
+      qBtns.innerHTML = [
+        `<button type="button" data-dash-week="" class="px-2.5 py-1 rounded-xl text-xs font-bold border transition ${fr.weekKey === 'all' ? 'bg-crimson text-white border-crimson' : 'bg-rice text-ink border-timber hover:bg-bamboo'}">整月</button>`,
+        ...(state.meta.weeks || []).map(w =>
+          `<button type="button" data-dash-week="${esc(w.weekKey)}" class="px-2.5 py-1 rounded-xl text-xs font-bold border transition ${fr.weekKey === w.weekKey ? 'bg-crimson text-white border-crimson' : 'bg-rice text-ink border-timber hover:bg-bamboo'}">${esc(w.displayLabel || w.weekLabel)}</button>`
+        )
+      ].join('');
+      qBtns.querySelectorAll('[data-dash-week]').forEach(btn => {
+        btn.addEventListener('click', () => refreshDashboard({ weekKey: btn.dataset.dashWeek }));
+      });
+
+      // 每日三餐分別人數矩陣統計（直列中隊 × 橫列週一～週五）
+      renderDashDailyMealInspector();
+
+      // 重大課程彙整（自動帶入班隊人數）
+      const dashMajors = (dash.majorCoursesSummary && dash.majorCoursesSummary.items) ? dash.majorCoursesSummary.items : [];
+      document.getElementById('dashMajorCourseBadge').textContent = `${dashMajors.length} 筆`;
+      document.getElementById('dashMajorCoursesList').innerHTML = dashMajors.length ? dashMajors.map(m => {
+        const rg = formatRangeText(m.majorCourseStart, m.majorCourseEnd);
+        return `
+          <div class="rounded-2xl bg-gold-soft/55 border border-gold/45 p-3.5 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs mb-1">
+                <span class="px-1.5 py-0.5 rounded bg-crimson-soft text-crimson-dark font-bold">${esc(m.squadron)}</span>
+                <span class="font-bold text-ink">${esc(m.className)}</span>
+                <span class="text-tea">· ${esc(m.weekLabel)}</span>
+              </div>
+              <div class="font-serif font-black text-gold-dark text-sm sm:text-base">${esc(m.majorCourse)}</div>
+              <div class="text-[11px] text-tea mt-1">
+                ${rg ? `日期區間：${esc(rg)}` : `登記日期：${esc(m.date)}（${esc(m.weekdayLabel)}）`} ｜ 填寫人：${esc(m.filler || '未填')}
+              </div>
+            </div>
+            <div class="shrink-0 text-center px-3 py-2 rounded-2xl bg-paper border-2 border-crimson/35 shadow-sm">
+              <div class="text-[10px] font-bold text-tea">${m.unitType === '建制' ? '單位人數' : '班隊人數'}</div>
+              <div class="text-xl font-black text-crimson-dark tabular-nums leading-tight">${m.classHeadcount || 0}<span class="text-xs font-bold ml-0.5">人</span></div>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="md:col-span-2 text-xs text-tea text-center py-6">此區間尚無填寫重大課程</div>';
+
+      // 班隊上餐廳比率統計表（公式：該週三餐最多人的那一餐 ÷ 班隊人數；素食獨立區分）
+      const overallRate = k.overallAttendanceRate;
+      document.getElementById('dashOverallRateBadge').textContent =
+        overallRate !== null && overallRate !== undefined ? `整體上餐廳比率：${overallRate}%` : '整體比率：尚無班隊人數數據';
+      const attList = dash.classAttendance || [];
+      const attBody = document.getElementById('dashClassAttendanceBody');
+      attBody.innerHTML = attList.length ? attList.map(item => {
+        const rateText = item.attendanceRate !== null && item.attendanceRate !== undefined ? `${item.attendanceRate}%` : '未填班隊人數';
+        const rateW = item.attendanceRate !== null && item.attendanceRate !== undefined ? Math.min(100, item.attendanceRate) : 0;
+        const vegRateTxt = item.vegRate !== null && item.vegRate !== undefined ? `${item.vegRate}%` : '—';
+        return `
+          <tr class="hover:bg-rice/70">
+            <td class="py-2.5 px-3 text-left whitespace-nowrap">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-crimson-soft text-crimson-dark font-bold text-[10px] mr-1">${esc(item.defaultSquadron)}</span>
+              <strong class="text-ink">${esc(item.className)}</strong>
+            </td>
+            <td class="py-2.5 px-2 font-bold text-ink tabular-nums">${item.classHeadcount > 0 ? `${item.classHeadcount} 人` : '—'}</td>
+            <td class="py-2.5 px-2 text-tea tabular-nums">${item.recordedDays} 天</td>
+            <td class="py-2.5 px-2 font-black text-crimson-dark tabular-nums">${item.maxPeakMeal} 人 ${item.peakMealInfo ? `<div class="text-[10px] font-normal text-tea">${esc(item.peakMealInfo)}</div>` : ''}</td>
+            <td class="py-2.5 px-3 text-left">
+              <div class="flex items-center justify-between text-xs font-bold text-crimson-dark mb-1">
+                <span>${rateText}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-bamboo overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-[#C68B2C] to-[#9E2A2B]" style="width:${rateW}%"></div>
+              </div>
+            </td>
+            <td class="py-2.5 px-2 bg-jade-soft/40 font-bold text-jade-dark tabular-nums whitespace-nowrap">
+              最高 ${item.maxVegCount} 人 / 累 ${item.vegTotal} <span class="text-[10px] font-normal">(${vegRateTxt})</span>
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="6" class="py-8 text-center text-tea">此區間尚無班隊上餐廳統計數據</td></tr>';
+
+      const bMeals = document.getElementById('btnDashChartMeals');
+      const bVeg = document.getElementById('btnDashChartVeg');
+      bMeals.className = `px-3 py-1 rounded-lg transition ${state.dashChartMode === 'meals' ? 'bg-crimson text-white' : 'text-tea hover:text-ink'}`;
+      bVeg.className = `px-3 py-1 rounded-lg transition ${state.dashChartMode === 'veg' ? 'bg-jade text-white' : 'text-tea hover:text-ink'}`;
+
+      renderDashboardCharts();
+    }
+
+    function renderDashDailyMealInspector() {
+      const dash = state.dashboard;
+      if (!dash) return;
+      const matrices = dash.weeklyUnitMatrix || [];
+      const weekBar = document.getElementById('dashMatrixWeekBar');
+      const thead = document.getElementById('dashDailyDetailHead');
+      const tbody = document.getElementById('dashDailyDetailBody');
+      const tfoot = document.getElementById('dashDailyDetailFoot');
+
+      if (!matrices.length) {
+        weekBar.innerHTML = '<span class="text-xs text-tea">此區間尚無工作日週次</span>';
+        thead.innerHTML = '';
+        tbody.innerHTML = '<tr><td class="py-6 text-tea">尚無資料</td></tr>';
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      if (!matrices.some(w => w.weekKey === state.dashMatrixWeekKey)) {
+        state.dashMatrixWeekKey = matrices[0].weekKey;
+      }
+
+      // 餐別與單位篩選按鈕樣式
+      document.querySelectorAll('#dashMealFilterBtns [data-dash-meal]').forEach(btn => {
+        const active = state.dashSelectedMeal === btn.dataset.dashMeal;
+        const activeColor = btn.dataset.dashMeal === 'vegCount' ? 'bg-jade text-white' : 'bg-crimson text-white';
+        btn.className = `px-3 py-1 rounded-lg transition ${active ? activeColor : 'text-tea hover:text-ink'}`;
+      });
+      document.querySelectorAll('#dashUnitFilterBtns [data-dash-unit]').forEach(btn => {
+        const active = state.dashUnitFilter === btn.dataset.dashUnit;
+        btn.className = `px-2.5 py-1 rounded-lg transition ${active ? 'bg-gold text-white' : 'text-tea hover:text-ink'}`;
+      });
+
+      // 週次切換列
+      weekBar.innerHTML = '<span class="text-xs font-bold text-tea mr-1">檢視週次：</span>' + matrices.map(w => {
+        const active = w.weekKey === state.dashMatrixWeekKey;
+        return `
+          <button type="button" data-matrix-week="${esc(w.weekKey)}"
+            class="px-3 py-1 rounded-xl text-xs font-bold border transition ${
+              active ? 'bg-crimson text-[#FFF8EC] border-crimson shadow-card' : 'bg-rice text-ink border-timber hover:bg-bamboo'
+            }">
+            ${esc(w.weekLabel)}
+          </button>
+        `;
+      }).join('');
+      weekBar.querySelectorAll('[data-matrix-week]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dashMatrixWeekKey = btn.dataset.matrixWeek;
+          renderDashDailyMealInspector();
+        });
+      });
+
+      const curWeek = matrices.find(w => w.weekKey === state.dashMatrixWeekKey) || matrices[0];
+      const mealKey = state.dashSelectedMeal;
+      const mealLabelMap = { breakfast: '早餐', lunch: '中餐', dinner: '晚餐', vegCount: '素食' };
+      const mealLabel = mealLabelMap[mealKey] || '早餐';
+      const rows = (curWeek.rows || []).filter(r => state.dashUnitFilter === 'all' || r.unitType === state.dashUnitFilter);
+
+      thead.innerHTML = `
+        <tr>
+          <th class="py-2.5 px-3 text-left whitespace-nowrap">接訓中隊／建制單位（${mealLabel}）</th>
+          ${curWeek.days.map(d => `
+            <th class="py-2.5 px-2 whitespace-nowrap">
+              <div>星期${esc(d.weekdayLabel)}</div>
+              <div class="text-[11px] font-bold text-crimson-dark">${esc(d.shortDate)}</div>
+            </th>
+          `).join('')}
+        </tr>
+      `;
+
+      const colTotals = {};
+      curWeek.days.forEach(d => { colTotals[d.date] = 0; });
+
+      tbody.innerHTML = rows.map(r => {
+        const isStaff = r.unitType === '建制';
+        const cells = curWeek.days.map(d => {
+          const val = (r.days[d.date] && r.days[d.date][mealKey]) ? r.days[d.date][mealKey] : 0;
+          colTotals[d.date] += val;
+          return `<td class="py-2.5 px-2 tabular-nums ${val > 0 ? (mealKey === 'vegCount' ? 'font-black text-jade-dark bg-jade-soft/35' : 'font-black text-ink bg-gold-soft/35') : 'text-stone-400'}">${val}</td>`;
+        }).join('');
+        return `
+          <tr class="hover:bg-rice/70">
+            <td class="py-2.5 px-3 text-left whitespace-nowrap">
+              <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold mr-1.5 ${isStaff ? 'bg-gold-soft text-gold-dark border border-gold/40' : 'bg-crimson-soft text-crimson-dark'}">${esc(r.unitType)}</span>
+              <strong class="text-ink">${esc(r.unitName)}</strong>
+            </td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-3 px-3 text-left whitespace-nowrap">全部${state.dashUnitFilter === 'all' ? '單位／中隊' : state.dashUnitFilter}・${mealLabel}合計</td>
+          ${curWeek.days.map(d => `<td class="py-3 px-2 text-base tabular-nums">${colTotals[d.date]} <span class="text-[11px] font-bold">人</span></td>`).join('')}
+        </tr>
+      `;
+    }
+
+    function renderDashboardCharts() {
+      const dash = state.dashboard;
+      if (!dash) return;
+      drawDashDailyCanvas(dash.byDate || []);
+      drawDashDonutCanvas(dash.byMeal || []);
+    }
+
+    function drawDashDailyCanvas(days) {
+      const canvas = document.getElementById('dashDailyCanvas');
+      const wrap = document.getElementById('dashDailyWrap');
+      if (!canvas || !wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width < 50) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = Math.floor(rect.width), H = Math.floor(rect.height);
+      canvas.style.width = `${W}px`;
+      canvas.style.height = `${H}px`;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      if (!days.length) {
+        ctx.fillStyle = '#6D5549';
+        ctx.font = '500 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('此區間尚無工作日數據', W / 2, H / 2);
+        return;
+      }
+
+      const isVeg = state.dashChartMode === 'veg';
+      const padL = 42, padR = 16, padT = 26, padB = 42;
+      const pW = W - padL - padR, pH = H - padT - padB;
+      const maxVal = Math.max(5, ...days.map(d => isVeg ? d.vegTotal : d.total)) * 1.15;
+
+      // 網格線
+      ctx.strokeStyle = '#E4D2B4';
+      ctx.fillStyle = '#6D5549';
+      ctx.font = '500 10px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let g = 0; g <= 4; g++) {
+        const val = Math.round((maxVal / 4) * g);
+        const y = padT + pH - (g / 4) * pH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(String(val), padL - 6, y);
+      }
+
+      const slotW = pW / days.length;
+      const barW = Math.max(8, Math.min(34, slotW * 0.62));
+      const skipStep = days.length > 12 ? 2 : 1;
+
+      days.forEach((d, idx) => {
+        const cx = padL + idx * slotW + slotW / 2;
+        const bx = cx - barW / 2;
+        if (isVeg) {
+          const bh = (d.vegTotal / maxVal) * pH;
+          ctx.fillStyle = '#2D6A4F';
+          ctx.fillRect(bx, padT + pH - bh, barW, bh);
+          if (d.vegTotal > 0) {
+            ctx.fillStyle = '#1E4D38';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(String(d.vegTotal), cx, padT + pH - bh - 3);
+          }
+        } else {
+          let curY = padT + pH;
+          [
+            { val: d.breakfast, color: '#C68B2C' },
+            { val: d.lunch, color: '#9E2A2B' },
+            { val: d.dinner, color: '#4A312C' },
+          ].forEach(seg => {
+            const bh = (seg.val / maxVal) * pH;
+            if (bh > 0.5) {
+              ctx.fillStyle = seg.color;
+              ctx.fillRect(bx, curY - bh, barW, bh);
+              curY -= bh;
+            }
+          });
+          if (d.total > 0) {
+            ctx.fillStyle = '#2C1D18';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(String(d.total), cx, curY - 3);
+          }
+        }
+
+        if (idx % skipStep === 0) {
+          ctx.fillStyle = '#6D5549';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(d.shortDate, cx, padT + pH + 6);
+          ctx.fillText(d.weekdayLabel, cx, padT + pH + 20);
+        }
+      });
+    }
+
+    function drawDashDonutCanvas(byMeal) {
+      const canvas = document.getElementById('dashDonutCanvas');
+      const wrap = document.getElementById('dashDonutWrap');
+      if (!canvas || !wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width < 50) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = Math.floor(rect.width), H = Math.floor(rect.height);
+      canvas.style.width = `${W}px`;
+      canvas.style.height = `${H}px`;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const colors = ['#C68B2C', '#9E2A2B', '#4A312C'];
+      const total = byMeal.reduce((s, m) => s + (m.total || 0), 0);
+      const cx = W / 2, cy = H / 2;
+      const r = Math.min(W, H) * 0.38;
+      const innerR = r * 0.58;
+
+      if (total <= 0) {
+        ctx.strokeStyle = '#E4D2B4';
+        ctx.lineWidth = r - innerR;
+        ctx.beginPath();
+        ctx.arc(cx, cy, (r + innerR) / 2, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        let start = -Math.PI / 2;
+        byMeal.forEach((m, i) => {
+          const angle = (m.total / total) * Math.PI * 2;
+          if (angle > 0) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, start, start + angle);
+            ctx.arc(cx, cy, innerR, start + angle, start, true);
+            ctx.closePath();
+            ctx.fillStyle = colors[i];
+            ctx.fill();
+            start += angle;
+          }
+        });
+      }
+
+      ctx.fillStyle = '#2C1D18';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 22px "Noto Serif TC", serif';
+      ctx.fillText(String(total), cx, cy - 6);
+      ctx.fillStyle = '#6D5549';
+      ctx.font = '500 11px "Noto Sans TC", sans-serif';
+      ctx.fillText('三餐總人次', cx, cy + 14);
+
+      document.getElementById('dashMealLegend').innerHTML = byMeal.map((m, i) => `
+        <div class="rounded-xl bg-rice border border-timber p-1.5">
+          <div class="inline-flex items-center gap-1 font-bold text-ink">
+            <span class="w-2.5 h-2.5 rounded-sm" style="background:${colors[i]}"></span>${esc(m.meal)}
+          </div>
+          <div class="font-black text-crimson-dark tabular-nums">${m.total} <span class="text-[10px] font-normal text-tea">(${m.ratio}%)</span></div>
+        </div>
+      `).join('');
+    }
+
+    /* ================= 視圖 4：班隊管理 ================= */
+    function renderClassesView() {
+      fillSquadronSelect(document.getElementById('clsSquadron'));
+      document.getElementById('totalClassesBadge').textContent = `${state.classes.length} 個班隊`;
+      const container = document.getElementById('classesGroupedContainer');
+
+      container.innerHTML = (state.meta.squadrons || []).map(sq => {
+        const list = state.classesBySquadron[sq] || [];
+        return `
+          <div class="rounded-2xl border border-timber overflow-hidden">
+            <div class="bg-bamboo px-4 py-2 flex items-center justify-between">
+              <span class="font-serif font-bold text-crimson-dark">${esc(sq)}</span>
+              <span class="text-xs text-tea font-bold">${list.length} 個預設班隊</span>
+            </div>
+            <div class="divide-y divide-timber/60 bg-paper">
+              ${list.length ? list.map(c => `
+                <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 hover:bg-rice/60">
+                  <div>
+                    <div class="font-bold text-ink text-sm flex items-center gap-2">
+                      ${esc(c.className)}
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${c.hasRecords ? 'bg-gold-soft text-gold-dark' : 'bg-bamboo text-tea'}">
+                        ${c.recordCount} 筆紀錄
+                      </span>
+                    </div>
+                    <div class="text-xs text-tea mt-0.5">
+                      預設人數：<strong>${c.headcount > 0 ? `${c.headcount} 人` : '未設定'}</strong> ｜
+                      受訓區間：${c.startDate && c.endDate ? `<strong class="text-crimson-dark">${esc(c.startDate)} ～ ${esc(c.endDate)}</strong>` : '不限'}
+                      ${c.note ? ` ｜ 備註：${esc(c.note)}` : ''}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-xs">
+                    <button type="button" data-edit-cls="${esc(c.classId)}" class="px-3 py-1.5 rounded-xl bg-bamboo hover:bg-timber font-bold text-ink">編輯</button>
+                    <button type="button" data-del-cls="${esc(c.classId)}" ${c.hasRecords ? 'disabled title="已有伙食紀錄不可直接刪除"' : ''}
+                      class="px-3 py-1.5 rounded-xl font-bold transition ${c.hasRecords ? 'bg-stone-100 text-stone-400 cursor-not-allowed' : 'bg-crimson-soft hover:bg-crimson text-crimson-dark hover:text-white'}">
+                      刪除
+                    </button>
+                  </div>
+                </div>
+              `).join('') : '<div class="px-4 py-3 text-xs text-tea">此中隊尚未建立班隊</div>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-edit-cls]').forEach(btn => {
+        btn.addEventListener('click', () => openEditClassModal(btn.dataset.editCls));
+      });
+      container.querySelectorAll('[data-del-cls]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cls = getClassById(btn.dataset.delCls);
+          if (!cls || cls.hasRecords) return;
+          openConfirm('刪除班隊', `確定要刪除「${cls.className}」（${cls.defaultSquadron}）嗎？`, async () => {
+            try {
+              const res = await callApi('deleteClass', { classId: cls.classId });
+              showToast(res.message || '已刪除班隊');
+              await loadInitData(state.activeMonth);
+            } catch (err) {
+              showToast(err.message, true);
+            }
+          });
+        });
+      });
+    }
+
+    /* ================= 視圖 5：國定假日設定 ================= */
+    function renderHolidaysView() {
+      const allH = state.meta.allHolidays || [];
+      document.getElementById('holidayCountBadge').textContent = `${allH.length} 天`;
+      document.getElementById('currentMonthWeeksPreview').innerHTML =
+        `<strong class="text-crimson-dark">2027 年 ${state.activeMonth} 月有效週次：</strong>` +
+        ((state.meta.weeks || []).map(w => `<span class="inline-block mr-2 px-2 py-0.5 rounded-lg bg-bamboo font-bold">${esc(w.displayLabel || w.weekLabel)}</span>`).join('') || '無');
+
+      const tbody = document.getElementById('holidaysTableBody');
+      tbody.innerHTML = allH.length ? allH.map(h => `
+        <tr class="hover:bg-rice/70">
+          <td class="py-2.5 px-3 font-bold text-crimson-dark whitespace-nowrap">${esc(h.date)}</td>
+          <td class="py-2.5 px-3 font-bold text-ink">${esc(h.name)}</td>
+          <td class="py-2.5 px-3 text-tea">${esc(h.note || '—')}</td>
+          <td class="py-2.5 px-3 text-center">
+            <button type="button" data-del-hol="${esc(h.date)}" class="px-2.5 py-1 rounded-lg bg-crimson-soft hover:bg-crimson text-crimson-dark hover:text-white font-bold transition">移除</button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="4" class="py-6 text-center text-tea">目前無排除假日</td></tr>';
+
+      tbody.querySelectorAll('[data-del-hol]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = allH.find(x => x.date === btn.dataset.delHol);
+          if (!target) return;
+          openConfirm('移除假日設定', `確定要移除 ${target.date}（${target.name}）的排除設定嗎？`, async () => {
+            try {
+              const res = await callApi('deleteHoliday', { date: target.date });
+              showToast(res.message || '已移除假日');
+              await loadInitData(state.activeMonth);
+            } catch (err) {
+              showToast(err.message, true);
+            }
+          });
+        });
+      });
+    }
+
+    /* ================= 彈窗：編輯單筆紀錄 / 編輯班隊 ================= */
+    function openEditRecordModal(recordId) {
+      const rec = state.records.find(r => r.recordId === recordId);
+      if (!rec) return;
+      const isStaff = rec.unitType === '建制' || (state.meta.staffUnits || []).includes(rec.squadron);
+      document.getElementById('editRecId').value = rec.recordId;
+      document.getElementById('editRecUnitType').value = isStaff ? '建制' : '學生';
+      document.getElementById('editRecFiller').value = rec.filler || '';
+      document.getElementById('editRecSquadronLabel').textContent = isStaff ? '建制單位' : '接訓中隊';
+      document.getElementById('editRecClassWrap').classList.toggle('hidden', isStaff);
+      document.getElementById('editRecClass').required = !isStaff;
+
+      if (isStaff) {
+        fillStaffUnitSelect(document.getElementById('editRecSquadron'));
+        document.getElementById('editRecSquadron').value = rec.squadron;
+        syncEditRecordDates(rec.date, true);
+      } else {
+        fillSquadronSelect(document.getElementById('editRecSquadron'));
+        document.getElementById('editRecSquadron').value = rec.squadron;
+        syncEditRecordClasses(rec.classId);
+        syncEditRecordDates(rec.date, false);
+      }
+
+      document.getElementById('editRecClassHeadcount').value = rec.classHeadcount || (getClassById(rec.classId)?.headcount || 1);
+      document.getElementById('editRecBreakfast').value = rec.breakfast;
+      document.getElementById('editRecLunch').value = rec.lunch;
+      document.getElementById('editRecDinner').value = rec.dinner;
+      document.getElementById('editRecVeg').value = rec.vegCount;
+      const mcList = (Array.isArray(rec.majorCourses) && rec.majorCourses.length)
+        ? rec.majorCourses
+        : (rec.majorCourse ? [{ name: rec.majorCourse, startDate: rec.majorCourseStart, endDate: rec.majorCourseEnd }] : []);
+      resetMajorCoursesContainer('editMajorCoursesContainer', mcList, true);
+      document.getElementById('editMajorCourseNone').checked = mcList.length === 0;
+      toggleMajorCourseNoneState('editMajorCourseNone', 'editMajorCoursesContainer', 'btnEditAddMajorCourse');
+      hydrateSuggestionFields(rec.suggestion || '', '.edit-sug-opt', 'editRecSuggestion');
+      syncEditDinnerLock();
+      syncEditMealMaxBounds();
+      document.getElementById('editRecordModal').classList.remove('hidden');
+    }
+
+    function syncEditDinnerLock() {
+      const dateStr = document.getElementById('editRecDate').value;
+      const wd = (state.meta.validWorkdays || []).find(d => d.date === dateStr);
+      const isLast = Boolean(wd && wd.isLastWorkdayOfWeek);
+      const inp = document.getElementById('editRecDinner');
+      const note = document.getElementById('editRecDinnerLockNote');
+      if (isLast) {
+        inp.value = 0;
+        inp.disabled = true;
+        note.classList.remove('hidden');
+      } else {
+        inp.disabled = false;
+        note.classList.add('hidden');
+      }
+    }
+
+    function syncEditRecordClasses(preferredId = '') {
+      const sq = document.getElementById('editRecSquadron').value;
+      const sel = document.getElementById('editRecClass');
+      const list = state.classesBySquadron[sq] || [];
+      sel.innerHTML = list.map(c => `<option value="${esc(c.classId)}">${esc(c.className)}</option>`).join('');
+      if (preferredId && list.some(c => c.classId === preferredId)) sel.value = preferredId;
+    }
+    function syncEditRecordDates(preferredDate = '', isStaffOverride = null) {
+      const isStaff = isStaffOverride !== null ? isStaffOverride : (document.getElementById('editRecUnitType').value === '建制');
+      const cls = isStaff ? null : getClassById(document.getElementById('editRecClass').value);
+      const sel = document.getElementById('editRecDate');
+      const days = (state.meta.validWorkdays || []).filter(d => isDateInClassRange(d.date, cls));
+      sel.innerHTML = days.map(d => `<option value="${esc(d.date)}">${esc(d.date)}（${esc(d.weekdayLabel)}）· ${esc(d.weekLabel)}</option>`).join('');
+      if (preferredDate && days.some(d => d.date === preferredDate)) sel.value = preferredDate;
+    }
+
+    function openEditClassModal(classId) {
+      const cls = getClassById(classId);
+      if (!cls) return;
+      document.getElementById('editClsId').value = cls.classId;
+      document.getElementById('editClsName').value = cls.className;
+      fillSquadronSelect(document.getElementById('editClsSquadron'));
+      document.getElementById('editClsSquadron').value = cls.defaultSquadron;
+      document.getElementById('editClsHeadcount').value = cls.headcount || '';
+      document.getElementById('editClsStart').value = cls.startDate || '';
+      document.getElementById('editClsEnd').value = cls.endDate || '';
+      document.getElementById('editClsNote').value = cls.note || '';
+      document.getElementById('editClassModal').classList.remove('hidden');
+    }
+
+    /* ================= 匯出 CSV ================= */
+    function downloadCsv(filename, headers, rows) {
+      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const content = '\uFEFF' + [headers.map(escCsv).join(','), ...rows.map(r => r.map(escCsv).join(','))].join('\r\n');
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`已匯出 ${filename}`);
+    }
+
+    /* ================= 全站視圖總渲染與事件綁定 ================= */
+    function renderAllViews() {
+      renderRegisterSection();
+      fillWeekSelect(document.getElementById('weeklyFilterWeek'), '全部週次');
+      fillSquadronSelect(document.getElementById('weeklyFilterSquadron'), '全部單位／中隊', true);
+      syncFilterClassSelect('weeklyFilterSquadron', 'weeklyFilterClass', '全部班隊');
+      renderWeeklySummaryView();
+      renderDashboardView();
+      renderClassesView();
+      renderHolidaysView();
+    }
+
+    function bindEvents() {
+      // 主分頁頁籤切換
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // 建制 / 學生二選一切換
+      document.querySelectorAll('input[name="regUnitType"]').forEach(radio => {
+        radio.addEventListener('change', syncUnitTypeUI);
+      });
+
+      // 載入先前固定保留的填寫人
+      try {
+        const cachedFiller = localStorage.getItem(FILLER_CACHE_KEY);
+        if (cachedFiller) document.getElementById('regFiller').value = cachedFiller;
+      } catch (err) {}
+
+      // 初始化第 1 個重大課程區塊與「無」勾選
+      resetMajorCoursesContainer('majorCoursesContainer', [], false);
+      document.getElementById('regMajorCourseNone').addEventListener('change', () => {
+        toggleMajorCourseNoneState('regMajorCourseNone', 'majorCoursesContainer', 'btnAddMajorCourse');
+      });
+      document.getElementById('editMajorCourseNone').addEventListener('change', () => {
+        toggleMajorCourseNoneState('editMajorCourseNone', 'editMajorCoursesContainer', 'btnEditAddMajorCourse');
+      });
+      document.getElementById('btnAddMajorCourse').addEventListener('click', () => appendMajorCourseItem('majorCoursesContainer', false));
+      document.getElementById('btnEditAddMajorCourse').addEventListener('click', () => appendMajorCourseItem('editMajorCoursesContainer', true));
+
+      // 伙食建議快選互斥邏輯（無 vs 用餐滿意 / 尚可加強）
+      bindSuggestionChecks('.reg-sug-opt');
+      bindSuggestionChecks('.edit-sug-opt');
+
+      // 班隊人數與三餐人數上限即時綁定
+      document.getElementById('regClassHeadcount').addEventListener('input', syncMealInputMaxBounds);
+      document.getElementById('editRecClassHeadcount').addEventListener('input', syncEditMealMaxBounds);
+      document.getElementById('weekDaysInputContainer').addEventListener('input', e => {
+        if (!e.target.classList.contains('meal-num')) return;
+        const hc = parseInt(document.getElementById('regClassHeadcount').value || '0', 10) || 0;
+        const val = parseInt(e.target.value || '0', 10) || 0;
+        if (hc > 0 && val > hc) {
+          e.target.value = String(hc);
+          showToast(`三餐人數不可超過設定人數（${hc} 人），已自動調整為上限`, true);
+        }
+      });
+
+      // 儀表板每日三餐矩陣餐別與單位篩選按鈕
+      document.querySelectorAll('#dashMealFilterBtns [data-dash-meal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dashSelectedMeal = btn.dataset.dashMeal;
+          renderDashDailyMealInspector();
+        });
+      });
+      document.querySelectorAll('#dashUnitFilterBtns [data-dash-unit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dashUnitFilter = btn.dataset.dashUnit;
+          renderDashDailyMealInspector();
+        });
+      });
+
+      document.getElementById('activeMonthSelect').addEventListener('change', e => {
+        loadInitData(Number(e.target.value));
+      });
+      document.getElementById('btnSaveDefaultMonth').addEventListener('click', async () => {
+        const m = Number(document.getElementById('activeMonthSelect').value);
+        try {
+          const res = await callApi('setActiveMonth', { month: m });
+          showToast(res.message || `已將 2027 年 ${m} 月設為預設`);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+      document.getElementById('btnRefreshAll').addEventListener('click', () => loadInitData(state.activeMonth));
+
+      // 登記表連動
+      document.getElementById('regWeek').addEventListener('change', renderWeekDayInputs);
+      document.getElementById('regSquadron').addEventListener('change', syncRegisterClasses);
+      document.getElementById('regClass').addEventListener('change', updateClassRangeHintAndLock);
+
+      document.getElementById('btnCopyFirstDay').addEventListener('click', () => {
+        const rows = [...document.querySelectorAll('#weekDaysInputContainer .day-row')];
+        if (rows.length < 2) { showToast('目前可填寫天數不足 2 天'); return; }
+        const b = rows[0].querySelector('[data-meal="breakfast"]').value;
+        const l = rows[0].querySelector('[data-meal="lunch"]').value;
+        const d = rows[0].querySelector('[data-meal="dinner"]').value;
+        rows.slice(1).forEach(r => {
+          r.querySelector('[data-meal="breakfast"]').value = b;
+          r.querySelector('[data-meal="lunch"]').value = l;
+          const dinInp = r.querySelector('[data-meal="dinner"]');
+          if (dinInp && !dinInp.disabled) dinInp.value = d;
+        });
+        showToast('已套用首日三餐人數（每週最後一天晚餐維持固定為 0）');
+      });
+
+      // 送出整週登記
+      document.getElementById('registerForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const filler = document.getElementById('regFiller').value.trim();
+        const unitType = getSelectedUnitType();
+        const isStaff = unitType === '建制';
+        const squadron = isStaff ? document.getElementById('regStaffUnit').value : document.getElementById('regSquadron').value;
+        const classId = isStaff ? '' : document.getElementById('regClass').value;
+        const cls = isStaff ? null : getClassById(classId);
+        const classHeadcount = parseInt(document.getElementById('regClassHeadcount').value || '0', 10) || 0;
+        const vegCount = Math.max(0, parseInt(document.getElementById('regVegCount').value || '0', 10) || 0);
+        const suggestion = composeSuggestionValue('.reg-sug-opt', 'regSuggestion');
+
+        if (!filler) { showToast('請先填寫「填寫人」（如：下士王小明）', true); return; }
+        if (isStaff) {
+          if (!squadron) { showToast('請選擇所屬建制單位', true); return; }
+        } else {
+          if (!squadron || !classId) { showToast('請選擇所屬接訓中隊與受訓班隊', true); return; }
+        }
+        if (classHeadcount <= 0) { showToast(`請填寫大於 0 的${isStaff ? '「人數」' : '「班隊人數」'}`, true); return; }
+
+        const mcRes = collectMajorCourses('majorCoursesContainer', cls, 'regMajorCourseNone');
+        if (!mcRes.ok) { showToast(mcRes.error, true); return; }
+
+        const days = [];
+        let overMsg = '';
+        document.querySelectorAll('#weekDaysInputContainer .day-row').forEach(row => {
+          const b = Math.max(0, parseInt(row.querySelector('[data-meal="breakfast"]').value || '0', 10) || 0);
+          const l = Math.max(0, parseInt(row.querySelector('[data-meal="lunch"]').value || '0', 10) || 0);
+          const dinInp = row.querySelector('[data-meal="dinner"]');
+          const d = (dinInp && dinInp.disabled) ? 0 : Math.max(0, parseInt(dinInp?.value || '0', 10) || 0);
+          if (b > classHeadcount || l > classHeadcount || d > classHeadcount) {
+            overMsg = `${row.dataset.date} 三餐人數不可超過設定人數（${classHeadcount} 人）`;
+          }
+          if (b > 0 || l > 0 || d > 0 || vegCount > 0) {
+            days.push({ date: row.dataset.date, breakfast: b, lunch: l, dinner: d, vegCount });
+          }
+        });
+        if (overMsg) { showToast(overMsg, true); return; }
+        if (!days.length) { showToast('請至少填寫一天大於 0 的人數', true); return; }
+
+        const btn = document.getElementById('btnSubmitRecord');
+        btn.disabled = true;
+        try {
+          try { localStorage.setItem(FILLER_CACHE_KEY, filler); } catch (err) {}
+          const res = await callApi('saveWeekRecords', {
+            month: state.activeMonth,
+            unitType,
+            filler,
+            squadron,
+            classId,
+            classHeadcount,
+            days,
+            majorCourses: mcRes.items,
+            majorCourseNone: mcRes.isNone,
+            suggestion,
+          });
+          showToast(res.message || '整週伙食登記成功！');
+          document.getElementById('regVegCount').value = '0';
+          document.getElementById('regMajorCourseNone').checked = false;
+          toggleMajorCourseNoneState('regMajorCourseNone', 'majorCoursesContainer', 'btnAddMajorCourse');
+          resetMajorCoursesContainer('majorCoursesContainer', [], false);
+          hydrateSuggestionFields('', '.reg-sug-opt', 'regSuggestion');
+          await loadInitData(state.activeMonth);
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // 右側紀錄表篩選與匯出
+      document.getElementById('filterRecWeek').addEventListener('change', renderRecordsTable);
+      document.getElementById('filterRecSquadron').addEventListener('change', () => {
+        syncFilterClassSelect('filterRecSquadron', 'filterRecClass', '全部班隊');
+        renderRecordsTable();
+      });
+      document.getElementById('filterRecClass').addEventListener('change', renderRecordsTable);
+      document.getElementById('btnExportRecordsCsv').addEventListener('click', () => {
+        const list = getFilteredRecords();
+        downloadCsv(
+          `2027年${state.activeMonth}月_伙食登記紀錄.csv`,
+          ['填寫人', '日期', '週次', '接訓中隊', '受訓班隊', '班隊人數', '早餐', '中餐', '晚餐', '三餐合計', '素食人數', '重大課程', '伙食建議'],
+          list.map(r => {
+            const mcList = (Array.isArray(r.majorCourses) && r.majorCourses.length) ? r.majorCourses : (r.majorCourse ? [{ name: r.majorCourse, startDate: r.majorCourseStart, endDate: r.majorCourseEnd }] : []);
+            const mcStr = mcList.map(m => `${m.name}${formatRangeText(m.startDate, m.endDate) ? `(${formatRangeText(m.startDate, m.endDate)})` : ''}`).join('；');
+            return [r.filler, r.date, r.weekLabel, r.squadron, r.className, r.classHeadcount || '', r.breakfast, r.lunch, r.dinner, r.totalMeals, r.vegCount, mcStr, r.suggestion];
+          })
+        );
+      });
+
+      // 週次統計篩選與匯出
+      document.getElementById('weeklyFilterWeek').addEventListener('change', refreshWeeklySummary);
+      document.getElementById('weeklyFilterSquadron').addEventListener('change', () => {
+        syncFilterClassSelect('weeklyFilterSquadron', 'weeklyFilterClass', '全部班隊');
+        refreshWeeklySummary();
+      });
+      document.getElementById('weeklyFilterClass').addEventListener('change', refreshWeeklySummary);
+      document.getElementById('btnExportWeeklyCsv').addEventListener('click', () => {
+        const ws = state.weeklySummary;
+        if (!ws || !ws.weeks?.length) { showToast('無週統計資料可匯出', true); return; }
+        const rows = [];
+        ws.weeks.forEach(w => {
+          w.days.forEach(d => rows.push([w.displayLabel || w.weekLabel, d.date, d.weekdayLabel, d.breakfast, d.lunch, d.dinner, d.vegCount]));
+        });
+        downloadCsv(
+          `2027年${state.activeMonth}月_週次伙食統計.csv`,
+          ['週次', '日期', '星期', '早餐', '中餐', '晚餐', '素食人數(獨立)'],
+          rows
+        );
+      });
+
+      // 儀表板控制
+      document.getElementById('btnDashApplyRange').addEventListener('click', () => {
+        const s = document.getElementById('dashStartDate').value;
+        const e = document.getElementById('dashEndDate').value;
+        if (s && e && s > e) { showToast('開始日期不可晚於結束日期', true); return; }
+        refreshDashboard({ startDate: s, endDate: e });
+      });
+      document.getElementById('btnDashChartMeals').addEventListener('click', () => {
+        state.dashChartMode = 'meals';
+        renderDashboardView();
+      });
+      document.getElementById('btnDashChartVeg').addEventListener('click', () => {
+        state.dashChartMode = 'veg';
+        renderDashboardView();
+      });
+
+      // 班隊新增與編輯
+      document.getElementById('addClassForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = document.getElementById('btnAddClassSubmit');
+        btn.disabled = true;
+        try {
+          const res = await callApi('addClass', {
+            className: document.getElementById('clsName').value.trim(),
+            defaultSquadron: document.getElementById('clsSquadron').value,
+            headcount: Number(document.getElementById('clsHeadcount').value || 0),
+            startDate: document.getElementById('clsStartDate').value,
+            endDate: document.getElementById('clsEndDate').value,
+            note: document.getElementById('clsNote').value.trim(),
+          });
+          showToast(res.message || '已新增班隊');
+          e.target.reset();
+          await loadInitData(state.activeMonth);
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // 國定假日新增與一鍵補齊
+      document.getElementById('addHolidayForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        try {
+          const res = await callApi('addHoliday', {
+            date: document.getElementById('holDate').value,
+            name: document.getElementById('holName').value.trim(),
+            note: document.getElementById('holNote').value.trim(),
+          });
+          showToast(res.message || '已新增假日');
+          e.target.reset();
+          await loadInitData(state.activeMonth);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+      document.getElementById('btnSeed2027Holidays').addEventListener('click', async () => {
+        try {
+          const res = await callApi('seed2027Holidays');
+          showToast(res.message || '已完成 2027 國定假日補齊');
+          await loadInitData(state.activeMonth);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+
+      // 編輯單筆紀錄彈窗事件
+      document.getElementById('editRecSquadron').addEventListener('change', () => {
+        if (document.getElementById('editRecUnitType').value !== '建制') {
+          syncEditRecordClasses();
+        }
+        syncEditRecordDates();
+        syncEditDinnerLock();
+      });
+      document.getElementById('editRecClass').addEventListener('change', () => {
+        syncEditRecordDates();
+        syncEditDinnerLock();
+        applyMajorCourseDateBounds('editMajorCoursesContainer', getClassById(document.getElementById('editRecClass').value));
+      });
+      document.getElementById('editRecDate').addEventListener('change', syncEditDinnerLock);
+      const closeEditRec = () => document.getElementById('editRecordModal').classList.add('hidden');
+      document.getElementById('btnCloseEditRec').addEventListener('click', closeEditRec);
+      document.getElementById('btnCancelEditRec').addEventListener('click', closeEditRec);
+      document.getElementById('editRecordForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const isStaff = document.getElementById('editRecUnitType').value === '建制';
+        const editCls = isStaff ? null : getClassById(document.getElementById('editRecClass').value);
+        const mcRes = collectMajorCourses('editMajorCoursesContainer', editCls, 'editMajorCourseNone');
+        if (!mcRes.ok) { showToast(mcRes.error, true); return; }
+        const editHc = Number(document.getElementById('editRecClassHeadcount').value || 0);
+        const editB = Number(document.getElementById('editRecBreakfast').value || 0);
+        const editL = Number(document.getElementById('editRecLunch').value || 0);
+        const dinInp = document.getElementById('editRecDinner');
+        const editD = dinInp.disabled ? 0 : Number(dinInp.value || 0);
+        if (editHc > 0 && (editB > editHc || editL > editHc || editD > editHc)) {
+          showToast(`三餐人數不可超過設定人數（${editHc} 人）`, true);
+          return;
+        }
+        const btn = document.getElementById('btnSaveEditRec');
+        btn.disabled = true;
+        try {
+          const res = await callApi('updateRecord', {
+            month: state.activeMonth,
+            recordId: document.getElementById('editRecId').value,
+            unitType: isStaff ? '建制' : '學生',
+            filler: document.getElementById('editRecFiller').value.trim(),
+            date: document.getElementById('editRecDate').value,
+            squadron: document.getElementById('editRecSquadron').value,
+            classId: isStaff ? '' : document.getElementById('editRecClass').value,
+            classHeadcount: editHc,
+            breakfast: editB,
+            lunch: editL,
+            dinner: editD,
+            vegCount: Number(document.getElementById('editRecVeg').value || 0),
+            majorCourses: mcRes.items,
+            majorCourseNone: mcRes.isNone,
+            suggestion: composeSuggestionValue('.edit-sug-opt', 'editRecSuggestion'),
+          });
+          showToast(res.message || '已更新紀錄');
+          closeEditRec();
+          await loadInitData(state.activeMonth);
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // 編輯班隊彈窗事件
+      const closeEditCls = () => document.getElementById('editClassModal').classList.add('hidden');
+      document.getElementById('btnCloseEditCls').addEventListener('click', closeEditCls);
+      document.getElementById('btnCancelEditCls').addEventListener('click', closeEditCls);
+      document.getElementById('editClassForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = document.getElementById('btnSaveEditCls');
+        btn.disabled = true;
+        try {
+          const res = await callApi('updateClass', {
+            classId: document.getElementById('editClsId').value,
+            className: document.getElementById('editClsName').value.trim(),
+            defaultSquadron: document.getElementById('editClsSquadron').value,
+            headcount: Number(document.getElementById('editClsHeadcount').value || 0),
+            startDate: document.getElementById('editClsStart').value,
+            endDate: document.getElementById('editClsEnd').value,
+            note: document.getElementById('editClsNote').value.trim(),
+          });
+          showToast(res.message || '已更新班隊');
+          closeEditCls();
+          await loadInitData(state.activeMonth);
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // 確認彈窗事件
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        const fn = state.confirmCb;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      const handleCanvasResize = () => {
+        if (state.activeTab === 'dashboard') {
+          requestAnimationFrame(() => renderDashboardCharts());
+        }
+      };
+      window.addEventListener('resize', handleCanvasResize);
+      window.addEventListener('orientationchange', () => setTimeout(handleCanvasResize, 120));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      switchTab('register');
+      loadInitData();
+    });
+  </script>
+</body>
+</html>
