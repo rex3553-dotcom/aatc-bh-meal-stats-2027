@@ -680,7 +680,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-dashed border-timber">
           <div>
             <h2 class="font-serif text-xl font-black text-crimson-dark">各接訓中隊所屬班隊清單</h2>
-            <p class="text-xs text-tea mt-0.5">每個中隊可設定多個預設班隊；已有伙食紀錄的班隊禁止直接刪除</p>
+            <p class="text-xs text-tea mt-0.5">每個中隊可設定多個預設班隊；已有紀錄之班隊將於結訓前一日（含）起開放結訓刪除（同步清除歷史紀錄）</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="classesFilterGroup" class="px-3 py-1.5 rounded-xl bg-rice border border-timber text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/50">
@@ -2072,6 +2072,61 @@
       else sqSel.value = '';
     }
 
+    function getTaipeiTodayYmd() {
+      if (state.meta && state.meta.todayYmd) return state.meta.todayYmd;
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Taipei',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(new Date());
+      } catch (err) {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+    }
+
+    function shiftYmdDays(ymd, deltaDays) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ''))) return '';
+      const [y, m, d] = ymd.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    function getClassDeleteState(cls) {
+      if (!cls.hasRecords) {
+        return { canDelete: true, isGraduationDelete: false, allowDeleteDate: '', reason: '' };
+      }
+      if (typeof cls.canDelete === 'boolean') {
+        return {
+          canDelete: cls.canDelete,
+          isGraduationDelete: Boolean(cls.isGraduationDelete),
+          allowDeleteDate: cls.allowDeleteDate || '',
+          reason: cls.deleteBlockReason || '',
+        };
+      }
+      if (!cls.endDate) {
+        return {
+          canDelete: false,
+          isGraduationDelete: false,
+          allowDeleteDate: '',
+          reason: '已有伙食紀錄且未設定受訓結束日期，禁止直接刪除',
+        };
+      }
+      const allowDeleteDate = shiftYmdDays(cls.endDate, -1);
+      const today = getTaipeiTodayYmd();
+      if (today >= allowDeleteDate) {
+        return { canDelete: true, isGraduationDelete: true, allowDeleteDate, reason: '' };
+      }
+      return {
+        canDelete: false,
+        isGraduationDelete: false,
+        allowDeleteDate,
+        reason: `預計可刪除日期為 ${allowDeleteDate}`,
+      };
+    }
+
     function renderClassesView() {
       fillSquadronSelect(document.getElementById('clsSquadron'));
       syncClassesGroupDropdown();
@@ -2094,30 +2149,43 @@
               <span class="text-xs text-tea font-bold">${list.length} 個預設班隊</span>
             </div>
             <div class="divide-y divide-timber/60 bg-paper">
-              ${list.length ? list.map(c => `
+              ${list.length ? list.map(c => {
+                const delState = getClassDeleteState(c);
+                const gradBadge = delState.isGraduationDelete
+                  ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">可結訓刪除</span>'
+                  : '';
+                const blockHint = (!delState.canDelete && delState.allowDeleteDate)
+                  ? ` ｜ <span class="text-stone-500">預計可刪：${esc(delState.allowDeleteDate)}</span>`
+                  : '';
+                const delTitle = delState.canDelete
+                  ? (delState.isGraduationDelete ? '已達結訓前一日，點擊刪除班隊並同步清除歷史紀錄' : '刪除班隊')
+                  : (delState.reason || '已有伙食紀錄不可直接刪除');
+                return `
                 <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 hover:bg-rice/60">
                   <div>
-                    <div class="font-bold text-ink text-sm flex items-center gap-2">
+                    <div class="font-bold text-ink text-sm flex flex-wrap items-center gap-2">
                       ${esc(c.className)}
                       <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${c.hasRecords ? 'bg-gold-soft text-gold-dark' : 'bg-bamboo text-tea'}">
                         ${c.recordCount} 筆紀錄
                       </span>
+                      ${gradBadge}
                     </div>
                     <div class="text-xs text-tea mt-0.5">
                       預設人數：<strong>${c.headcount > 0 ? `${c.headcount} 人` : '未設定'}</strong> ｜
-                      受訓區間：${c.startDate && c.endDate ? `<strong class="text-crimson-dark">${esc(c.startDate)} ～ ${esc(c.endDate)}</strong>` : '不限'}
+                      受訓區間：${c.startDate && c.endDate ? `<strong class="text-crimson-dark">${esc(c.startDate)} ～ ${esc(c.endDate)}</strong>` : '不限'}${blockHint}
                       ${c.note ? ` ｜ 備註：${esc(c.note)}` : ''}
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 text-xs">
                     <button type="button" data-edit-cls="${esc(c.classId)}" class="px-3 py-1.5 rounded-xl bg-bamboo hover:bg-timber font-bold text-ink">編輯</button>
-                    <button type="button" data-del-cls="${esc(c.classId)}" ${c.hasRecords ? 'disabled title="已有伙食紀錄不可直接刪除"' : ''}
-                      class="px-3 py-1.5 rounded-xl font-bold transition ${c.hasRecords ? 'bg-stone-100 text-stone-400 cursor-not-allowed' : 'bg-crimson-soft hover:bg-crimson text-crimson-dark hover:text-white'}">
+                    <button type="button" data-del-cls="${esc(c.classId)}" ${delState.canDelete ? '' : 'disabled'} title="${esc(delTitle)}"
+                      class="px-3 py-1.5 rounded-xl font-bold transition ${delState.canDelete ? 'bg-crimson-soft hover:bg-crimson text-crimson-dark hover:text-white' : 'bg-stone-100 text-stone-400 cursor-not-allowed'}">
                       刪除
                     </button>
                   </div>
                 </div>
-              `).join('') : '<div class="px-4 py-3 text-xs text-tea">此中隊尚未建立班隊</div>'}
+              `;
+              }).join('') : '<div class="px-4 py-3 text-xs text-tea">此中隊尚未建立班隊</div>'}
             </div>
           </div>
         `;
@@ -2129,8 +2197,13 @@
       container.querySelectorAll('[data-del-cls]').forEach(btn => {
         btn.addEventListener('click', () => {
           const cls = getClassById(btn.dataset.delCls);
-          if (!cls || cls.hasRecords) return;
-          openConfirm('刪除班隊', `確定要刪除「${cls.className}」（${cls.defaultSquadron}）嗎？`, async () => {
+          if (!cls) return;
+          const delState = getClassDeleteState(cls);
+          if (!delState.canDelete) return;
+          const confirmMsg = cls.recordCount > 0
+            ? `確定要刪除班隊「${cls.className}」嗎？這將會一併永久刪除該班隊的 ${cls.recordCount} 筆歷史伙食紀錄，且無法復原。`
+            : `確定要刪除班隊「${cls.className}」（${cls.defaultSquadron}）嗎？`;
+          openConfirm('刪除班隊', confirmMsg, async () => {
             try {
               const res = await callApi('deleteClass', { classId: cls.classId });
               showToast(res.message || '已刪除班隊');
