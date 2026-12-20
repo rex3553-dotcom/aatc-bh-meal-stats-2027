@@ -386,6 +386,14 @@
               class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 border border-stone-300 text-sm text-ink placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-crimson/50 transition" />
           </div>
 
+          <!-- 惜食小提醒（柔和琥珀黃警語區塊） -->
+          <div role="note" class="rounded-2xl bg-amber-50/90 border border-amber-300/80 px-3.5 py-3 flex items-start gap-2.5 shadow-sm">
+            <span class="shrink-0 w-7 h-7 rounded-xl bg-amber-100 border border-amber-300/70 flex items-center justify-center text-base leading-none mt-0.5" aria-hidden="true">🌾</span>
+            <p class="text-xs sm:text-[13px] leading-relaxed text-amber-950">
+              <strong class="font-bold text-amber-900">惜食小提醒：</strong>減少食物浪費，就從抓準用餐人數開始！送出前請再次確認各餐的實際人數，吃多少、報多少，謝謝大家一起響應環保、珍惜食物。
+            </p>
+          </div>
+
           <!-- 送出區（固定保留填寫人，不可更改） -->
           <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-timber">
             <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 border border-stone-300 text-xs font-bold text-stone-600 select-none">
@@ -522,7 +530,7 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b-2 border-dashed border-timber">
           <div>
             <h3 class="font-serif text-lg font-black text-crimson-dark">🍽️ 每日三餐分別人數矩陣統計（直列建制單位／接訓中隊 × 橫列週一～週五）</h3>
-            <p class="text-xs text-tea mt-0.5">切換餐別與週次，依序檢視建制單位 → 員大各中隊 → 學大各中隊每日該餐人數及合計</p>
+            <p class="text-xs text-tea mt-0.5">切換餐別與週次，依序檢視建制單位 → 員大各中隊 → 學大各中隊 → 防訓各中隊每日該餐人數及合計</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div id="dashMealFilterBtns" class="inline-flex bg-bamboo p-1 rounded-xl border border-timber text-xs font-bold gap-1">
@@ -676,9 +684,10 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="classesFilterGroup" class="px-3 py-1.5 rounded-xl bg-rice border border-timber text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/50">
-              <option value="all">全部大隊（員大＋學大）</option>
+              <option value="all">全部大隊（員大＋學大＋防訓）</option>
               <option value="員大">員大</option>
               <option value="學大">學大</option>
+              <option value="防訓">防訓</option>
             </select>
             <select id="classesFilterSquadron" class="px-3 py-1.5 rounded-xl bg-rice border border-timber text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/50">
               <option value="">全部接訓中隊</option>
@@ -905,7 +914,7 @@
 
   <script>
     /*************************************************************************
-     * 2027 年・總隊部伙食智慧統計表（前端 v3.7）
+     * 2027 年・總隊部伙食智慧統計表（前端 v3.8）
      * 全程使用 Content-Type: text/plain 呼叫 Apps Script Web App API
      *************************************************************************/
     const API_URL = 'https://script.google.com/macros/s/AKfycbwlvDyOzU1S-5cxNSgLs8AEYakN0-hCk3xF23W-DjN0FXrcPoIvPioaeqwwCWPQVSVU/exec';
@@ -920,6 +929,7 @@
         squadrons: [
           '員大員一', '員大員二', '員大一中', '員大二中', '員大三中',
           '學大一中', '學大二中', '學大三中', '學大四中', '學大五中',
+          '防訓四中', '防訓五中',
         ],
         staffUnits: ['總隊部', '員大', '學大', '防訓'],
         weeks: [],
@@ -1025,7 +1035,7 @@
           `2027 年 ${state.activeMonth} 月・共 ${state.meta.weeks.length} 週 / ${state.meta.totalWorkdays || 0} 個工作日（已排除 ${(state.meta.holidays || []).length} 天國定假日）`;
         document.getElementById('migrationBanner').classList.toggle('hidden', !state.meta.needsMigration);
 
-        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '3.7'}・即時同步`);
+        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '3.8'}・即時同步`);
         renderAllViews();
       } catch (err) {
         setConnectionStatus('err', '連線失敗');
@@ -2042,11 +2052,11 @@
         `).join('');
       }
     }
-
-    /* ================= 視圖 4：班隊管理（含員大／學大二層連動） ================= */
+    /* ================= 視圖 4：班隊管理（含員大／學大／防訓二層連動） ================= */
     const SQUADRON_GROUPS = {
       '員大': ['員大員一', '員大員二', '員大一中', '員大二中', '員大三中'],
       '學大': ['學大一中', '學大二中', '學大三中', '學大四中', '學大五中'],
+      '防訓': ['防訓四中', '防訓五中'],
     };
 
     function syncClassesGroupDropdown() {
