@@ -333,10 +333,16 @@
                 <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-crimson text-[#FFF8EC] text-[11px] font-bold mr-1">7</span>
                 三餐人數（星期一～星期五，不含素食） <span class="text-crimson">*</span>
               </span>
-              <button type="button" id="btnCopyFirstDay"
-                class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gold-soft hover:bg-gold/25 text-gold-dark border border-gold/40 transition">
-                套用首日數值
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btnCopyFirstDay"
+                  class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gold-soft hover:bg-gold/25 text-gold-dark border border-gold/40 transition">
+                  套用首日數值
+                </button>
+                <button type="button" id="btnCopySecondDay"
+                  class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gold-soft hover:bg-gold/25 text-gold-dark border border-gold/40 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                  套用次日數值
+                </button>
+              </div>
             </div>
             <p class="text-[11px] text-crimson-dark mb-2">※ 三餐人數最大不可超過班隊人數；每週最後一天晚餐固定以 0 計算，已自動鎖定不可填寫。</p>
             <div id="weekDaysInputContainer" class="space-y-2"></div>
@@ -1039,7 +1045,7 @@
 
   <script>
     /*************************************************************************
-     * 2027 年・總隊部伙食智慧統計表（前端 v4.2）
+     * 2027 年・總隊部伙食智慧統計表（前端 v4.4）
      * 全程使用 Content-Type: text/plain 呼叫 Apps Script Web App API
      *************************************************************************/
     const API_URL = 'https://script.google.com/macros/s/AKfycbwlvDyOzU1S-5cxNSgLs8AEYakN0-hCk3xF23W-DjN0FXrcPoIvPioaeqwwCWPQVSVU/exec';
@@ -1343,7 +1349,7 @@
           `2027 年 ${state.activeMonth} 月・共 ${state.meta.weeks.length} 週 / ${state.meta.totalWorkdays || 0} 個工作日（已排除 ${(state.meta.holidays || []).length} 天國定假日）`;
         document.getElementById('migrationBanner').classList.toggle('hidden', !state.meta.needsMigration);
 
-        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '4.3'}・即時同步`);
+        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '4.4'}・即時同步`);
         renderAllViews();
       } catch (err) {
         setConnectionStatus('err', '連線失敗');
@@ -1384,6 +1390,7 @@
           state.records = res.items || [];
           state.recordsLoading = false;
           renderRecordsTable();
+          reconcileStartDateAutofill();
           updateZeroCancelHint();
         }
       } catch (err) {
@@ -1610,12 +1617,76 @@
         else inp.removeAttribute('max');
       });
 
-      // 素食上限靜態提示隱藏（保留送出時 vegCount <= Math.floor(classHeadcount / 2) 防呆驗證）
-      vegInput.removeAttribute('max');
+      // 素食上限調整為不可超過班隊／建制人數；超過 10 人顯示非阻斷式琥珀黃警示
+      if (hc > 0) vegInput.max = String(hc);
+      else vegInput.removeAttribute('max');
+      const curVeg = parseInt(vegInput.value || '0', 10) || 0;
       if (vegHint) {
-        vegHint.textContent = '';
-        vegHint.classList.add('hidden');
+        if (hc > 0 && curVeg > hc) {
+          vegHint.textContent = `⚠ 素食人數（${curVeg} 人）不可超過班隊／建制人數（${hc} 人）。`;
+          vegHint.className = 'text-[11px] font-bold text-crimson mt-1';
+        } else if (curVeg > 10) {
+          vegHint.textContent = '提醒：素食人數超過 10 人，請再次確認人數是否正確。';
+          vegHint.className = 'text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 mt-1';
+        } else {
+          vegHint.textContent = '';
+          vegHint.className = 'hidden text-[11px] text-jade-dark/80 mt-1';
+        }
       }
+
+      syncMajorCourseHcBadge();
+    }
+
+    function syncEditMealMaxBounds() {
+      const hc = parseInt(document.getElementById('editRecClassHeadcount').value || '0', 10) || 0;
+      ['editRecBreakfast', 'editRecLunch', 'editRecDinner'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        if (hc > 0) inp.max = String(hc);
+        else inp.removeAttribute('max');
+      });
+      const vegInp = document.getElementById('editRecVeg');
+      const vegHint = document.getElementById('editRecVegLimitHint');
+      if (vegInp) {
+        if (hc > 0) vegInp.max = String(hc);
+        else vegInp.removeAttribute('max');
+      }
+      const curVeg = parseInt(vegInp?.value || '0', 10) || 0;
+      if (vegHint) {
+        if (hc > 0 && curVeg > hc) {
+          vegHint.textContent = `⚠ 素食人數（${curVeg} 人）不可超過班隊／建制人數（${hc} 人）。`;
+          vegHint.className = 'text-[11px] font-bold text-crimson mt-1';
+        } else if (curVeg > 10) {
+          vegHint.textContent = '提醒：素食人數超過 10 人，請再次確認人數是否正確。';
+          vegHint.className = 'text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 mt-1';
+        } else {
+          vegHint.textContent = '';
+          vegHint.className = 'hidden text-[11px] text-jade-dark/80 mt-1';
+        }
+      }
+    }
+
+    function reconcileStartDateAutofill() {
+      const isStaff = getSelectedUnitType() === '建制';
+      if (isStaff) return;
+      const cls = getClassById(document.getElementById('regClass').value);
+      if (!cls || !cls.startDate) return;
+      const startRow = document.querySelector(`#weekDaysInputContainer .day-row[data-date="${cls.startDate}"][data-start-autofill="1"]`);
+      if (!startRow || startRow.dataset.userEdited === '1') return;
+      const existingRec = state.records.find(
+        r => r.date === cls.startDate && r.squadron === cls.defaultSquadron && r.classId === cls.classId
+      );
+      if (!existingRec) return;
+      const bInp = startRow.querySelector('[data-meal="breakfast"]');
+      const lInp = startRow.querySelector('[data-meal="lunch"]');
+      const dInp = startRow.querySelector('[data-meal="dinner"]');
+      if (bInp && !bInp.disabled) bInp.value = String(existingRec.breakfast);
+      if (lInp && !lInp.disabled) lInp.value = String(existingRec.lunch);
+      if (dInp && !dInp.disabled) dInp.value = String(existingRec.dinner);
+      startRow.dataset.startAutofill = '0';
+      const noteEl = startRow.querySelector('.start-autofill-note');
+      if (noteEl) noteEl.remove();
+    }
 
       syncMajorCourseHcBadge();
     }
@@ -1900,11 +1971,13 @@
       }
 
       const slots = week.slots || week.days.map(d => ({ ...d, isWorkday: true, isInMonth: true, isHoliday: false }));
+      let editableCount = 0;
       container.innerHTML = slots.map(slot => {
         const inRange = isDateInClassRange(slot.date, cls);
         const editable = slot.isWorkday && inRange;
         const isLastDay = Boolean(slot.isLastWorkdayOfWeek) || (slot.date === week.endDate);
         const isGradDay = !isStaff && Boolean(cls && cls.endDate && slot.date === cls.endDate);
+        const isStartDay = !isStaff && Boolean(cls && cls.startDate && slot.date === cls.startDate);
         const lockDinner = isLastDay || isGradDay;
         const dinnerLockLabel = isGradDay ? '結訓・晚餐固定0' : (isLastDay ? '晚餐固定0' : '');
         const dinnerLockTitle = isGradDay
@@ -1924,29 +1997,39 @@
           `;
         }
 
+        editableCount++;
+        const existingStartRec = isStartDay
+          ? state.records.find(r => r.date === slot.date && r.squadron === cls.defaultSquadron && r.classId === cls.classId)
+          : null;
+        const autoFillStartZero = isStartDay && !existingStartRec;
+        const initBVal = existingStartRec ? String(existingStartRec.breakfast) : (autoFillStartZero ? '0' : '');
+        const initLVal = existingStartRec ? String(existingStartRec.lunch) : (autoFillStartZero ? '0' : '');
+        const initDVal = lockDinner ? '0' : (existingStartRec ? String(existingStartRec.dinner) : '');
+
         return `
-          <div class="day-row rounded-xl bg-rice/80 border border-timber px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-date="${esc(slot.date)}">
+          <div class="day-row rounded-xl bg-rice/80 border border-timber px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-date="${esc(slot.date)}" data-start-autofill="${autoFillStartZero ? '1' : '0'}">
             <div class="text-xs font-bold text-ink min-w-[112px]">
               ${esc(slot.weekdayFull || ('星期' + slot.weekdayLabel))}
               <span class="text-crimson ml-0.5">(${esc(slot.shortDate)})</span>
+              ${autoFillStartZero ? `<div class="start-autofill-note text-[10px] font-normal text-gold-dark">報到日・早中預設0</div>` : ''}
               ${lockDinner ? `<div class="text-[10px] font-normal text-crimson-dark">${dinnerLockLabel}</div>` : ''}
             </div>
             <div class="grid grid-cols-3 gap-2 flex-1">
               <label class="flex items-center gap-1 text-xs font-medium text-gold-dark">
                 <span class="shrink-0">早餐</span>
-                <input type="number" min="0" step="1" data-meal="breakfast" placeholder="0"
+                <input type="number" min="0" step="1" data-meal="breakfast" value="${esc(initBVal)}" placeholder="0"
                   class="meal-num w-full px-2 py-1 rounded-lg bg-paper border border-timber text-center font-bold text-ink focus:outline-none focus:ring-2 focus:ring-gold" />
                 <span class="shrink-0 text-tea">人</span>
               </label>
               <label class="flex items-center gap-1 text-xs font-medium text-crimson-dark">
                 <span class="shrink-0">中餐</span>
-                <input type="number" min="0" step="1" data-meal="lunch" placeholder="0"
+                <input type="number" min="0" step="1" data-meal="lunch" value="${esc(initLVal)}" placeholder="0"
                   class="meal-num w-full px-2 py-1 rounded-lg bg-paper border border-timber text-center font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60" />
                 <span class="shrink-0 text-tea">人</span>
               </label>
               <label class="flex items-center gap-1 text-xs font-medium ${lockDinner ? 'text-stone-400' : 'text-ink'}">
                 <span class="shrink-0">晚餐</span>
-                <input type="number" min="0" step="1" data-meal="dinner" value="${lockDinner ? '0' : ''}" placeholder="0" ${lockDinner ? `disabled readonly title="${dinnerLockTitle}"` : ''}
+                <input type="number" min="0" step="1" data-meal="dinner" value="${esc(initDVal)}" placeholder="0" ${lockDinner ? `disabled readonly title="${dinnerLockTitle}"` : ''}
                   class="meal-num w-full px-2 py-1 rounded-lg border text-center font-bold ${lockDinner ? 'bg-stone-200 border-stone-300 text-stone-500 cursor-not-allowed' : 'bg-paper border-timber text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60'}" />
                 <span class="shrink-0 text-tea">人</span>
               </label>
@@ -1954,6 +2037,10 @@
           </div>
         `;
       }).join('');
+      const btnCopySecond = document.getElementById('btnCopySecondDay');
+      if (btnCopySecond) {
+        btnCopySecond.disabled = editableCount < 2;
+      }
       syncMealInputMaxBounds();
       updateZeroCancelHint();
     }
@@ -3145,6 +3232,8 @@
       document.getElementById('editRecVeg').addEventListener('input', syncEditMealMaxBounds);
       document.getElementById('weekDaysInputContainer').addEventListener('input', e => {
         if (!e.target.classList.contains('meal-num')) return;
+        const rowEl = e.target.closest('.day-row');
+        if (rowEl) rowEl.dataset.userEdited = '1';
         const hc = getEffectiveRegHeadcount();
         const val = parseInt(e.target.value || '0', 10) || 0;
         if (hc > 0 && val > hc) {
@@ -3251,11 +3340,40 @@
         const l = rows[0].querySelector('[data-meal="lunch"]').value;
         const d = rows[0].querySelector('[data-meal="dinner"]').value;
         rows.slice(1).forEach(r => {
-          r.querySelector('[data-meal="breakfast"]').value = b;
-          r.querySelector('[data-meal="lunch"]').value = l;
+          const bInp = r.querySelector('[data-meal="breakfast"]');
+          const lInp = r.querySelector('[data-meal="lunch"]');
           const dinInp = r.querySelector('[data-meal="dinner"]');
+          if (bInp && !bInp.disabled) bInp.value = b;
+          if (lInp && !lInp.disabled) lInp.value = l;
           if (dinInp && !dinInp.disabled) dinInp.value = d;
+          r.dataset.userEdited = '1';
         });
+        updateZeroCancelHint();
+        showToast('已套用首日三餐人數（已略過鎖定欄位）');
+      });
+
+      document.getElementById('btnCopySecondDay').addEventListener('click', () => {
+        const rows = [...document.querySelectorAll('#weekDaysInputContainer .day-row')];
+        if (rows.length < 2) return;
+        if (rows.length < 3) {
+          showToast('目前可填寫天數不足 3 天，無次日以後日期可套用');
+          return;
+        }
+        const b = rows[1].querySelector('[data-meal="breakfast"]').value;
+        const l = rows[1].querySelector('[data-meal="lunch"]').value;
+        const d = rows[1].querySelector('[data-meal="dinner"]').value;
+        rows.slice(2).forEach(r => {
+          const bInp = r.querySelector('[data-meal="breakfast"]');
+          const lInp = r.querySelector('[data-meal="lunch"]');
+          const dinInp = r.querySelector('[data-meal="dinner"]');
+          if (bInp && !bInp.disabled) bInp.value = b;
+          if (lInp && !lInp.disabled) lInp.value = l;
+          if (dinInp && !dinInp.disabled) dinInp.value = d;
+          r.dataset.userEdited = '1';
+        });
+        updateZeroCancelHint();
+        showToast('已套用次日三餐人數至後續工作日（不覆蓋首日，已略過鎖定欄位）');
+      });
         updateZeroCancelHint();
         showToast('已套用首日三餐人數（每週最後一天晚餐維持固定為 0）');
       });
@@ -3297,9 +3415,9 @@
         }
 
         // 素食人數上限前端阻擋（不得超過 1/2）
-        const maxVeg = Math.floor(classHeadcount / 2);
-        if (vegCount > maxVeg || vegCount > classHeadcount) {
-          showToast(`素食人數（${vegCount} 人）不可超過班隊／建制人數的 1/2（上限 ${maxVeg} 人）。`, true);
+        // 素食人數上限前端阻擋（不可超過班隊／建制人數）
+        if (vegCount > classHeadcount) {
+          showToast(`素食人數（${vegCount} 人）不可超過班隊／建制人數（${classHeadcount} 人）。`, true);
           syncMealInputMaxBounds();
           return;
         }
@@ -3550,9 +3668,8 @@
           showToast(`三餐人數不可超過設定人數（${editHc} 人）`, true);
           return;
         }
-        const editMaxVeg = Math.floor(editHc / 2);
-        if (editHc > 0 && (editVeg > editMaxVeg || editVeg > editHc)) {
-          showToast(`素食人數（${editVeg} 人）不可超過班隊／建制人數的 1/2（上限 ${editMaxVeg} 人）。`, true);
+        if (editHc > 0 && editVeg > editHc) {
+          showToast(`素食人數（${editVeg} 人）不可超過班隊／建制人數（${editHc} 人）。`, true);
           syncEditMealMaxBounds();
           return;
         }
