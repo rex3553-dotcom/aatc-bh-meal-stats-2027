@@ -212,7 +212,7 @@
               <span class="w-2 h-6 rounded-full bg-crimson inline-block"></span>
               每週伙食登記單
             </h2>
-            <p class="text-xs text-tea mt-1">請依序填寫以下欄位，送出後將即時寫入 Google 試算表。</p>
+            <p class="text-xs text-tea mt-1">請依序填寫以下欄位，並由值日幹部/教班調查起伙人數並填寫。</p>
           </div>
           <span class="tw-seal shrink-0 px-1.5 py-1 rounded border-2 border-crimson/70 text-crimson text-[11px] font-serif font-bold select-none">用心辦伙</span>
         </div>
@@ -629,7 +629,44 @@
 
     <!-- ==================== 分頁 4：班隊管理 ==================== -->
     <section id="tab-classes" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-4 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
+      <!-- 編輯者權限控制橫幅（預設鎖定／唯讀模式） -->
+      <div class="lg:col-span-12">
+        <!-- 鎖定狀態：密碼解鎖列 -->
+        <div id="classesLockBanner" class="bg-paper border-2 border-timber rounded-3xl shadow-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3">
+            <span class="shrink-0 w-10 h-10 rounded-2xl bg-bamboo border border-timber flex items-center justify-center text-lg" aria-hidden="true">🔒</span>
+            <div>
+              <div class="font-serif text-base font-black text-crimson-dark">班隊管理目前為「唯讀鎖定模式」</div>
+              <p class="text-xs text-tea mt-0.5">一般學生免登入即可於前面分頁填報與查詢；如需新增、編輯或刪除班隊（及設定假日／預設月份），請輸入編輯者密碼解鎖。</p>
+            </div>
+          </div>
+          <form id="adminUnlockForm" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
+            <input id="adminPasswordInput" type="password" autocomplete="current-password" required placeholder="請輸入編輯者密碼"
+              class="flex-1 md:w-52 px-3.5 py-2 rounded-xl bg-rice border border-timber text-sm text-ink placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-crimson/60" />
+            <button id="btnAdminUnlock" type="submit"
+              class="shrink-0 px-4 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-[#FFF8EC] text-sm font-bold shadow-card transition active:scale-95 disabled:opacity-50">
+              🔓 編輯者解鎖
+            </button>
+          </form>
+        </div>
+
+        <!-- 解鎖狀態：管理模式提示與鎖定按鈕 -->
+        <div id="classesUnlockedBanner" class="hidden bg-jade-soft/85 border-2 border-jade/45 rounded-3xl shadow-card p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="shrink-0 w-9 h-9 rounded-2xl bg-jade text-white flex items-center justify-center text-base" aria-hidden="true">🔓</span>
+            <div>
+              <div class="font-serif text-sm sm:text-base font-black text-jade-dark">編輯者管理模式已解鎖</div>
+              <p class="text-xs text-jade-dark/85">已開放新增／編輯／刪除班隊、國定假日設定與變更預設月份（關閉分頁即自動重新上鎖）。</p>
+            </div>
+          </div>
+          <button id="btnAdminLock" type="button"
+            class="px-4 py-2 rounded-xl bg-paper hover:bg-crimson-soft border border-crimson/40 text-crimson-dark text-xs sm:text-sm font-bold transition active:scale-95">
+            🔒 鎖定／登出管理模式
+          </button>
+        </div>
+      </div>
+
+      <div id="addClassCard" class="hidden lg:col-span-4 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
         <h2 class="font-serif text-xl font-black text-crimson-dark pb-3 mb-4 border-b-2 border-dashed border-timber">新增受訓班隊</h2>
         <form id="addClassForm" class="space-y-3.5">
           <div>
@@ -676,7 +713,7 @@
         </form>
       </div>
 
-      <div class="lg:col-span-8 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
+      <div id="classesListCard" class="lg:col-span-12 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-dashed border-timber">
           <div>
             <h2 class="font-serif text-xl font-black text-crimson-dark">各接訓中隊所屬班隊清單</h2>
@@ -701,7 +738,13 @@
 
     <!-- ==================== 分頁 5：國定假日設定 ==================== -->
     <section id="tab-holidays" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-4 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6 space-y-4">
+      <!-- 假日分頁唯讀鎖定提醒 -->
+      <div id="holidaysLockNotice" class="lg:col-span-12 rounded-2xl bg-bamboo/80 border border-timber px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-tea">
+        <span>🔒 目前為唯讀模式，僅供瀏覽 2027 年國定假日清單；如需增刪假日，請先至「班隊管理」解鎖編輯者權限。</span>
+        <button type="button" id="btnJumpToUnlock" class="px-3 py-1.5 rounded-xl bg-crimson text-[#FFF8EC] font-bold hover:bg-crimson-dark transition">前往解鎖編輯者</button>
+      </div>
+
+      <div id="addHolidayCard" class="hidden lg:col-span-4 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6 space-y-4">
         <h2 class="font-serif text-xl font-black text-crimson-dark pb-3 border-b-2 border-dashed border-timber">新增 2027 排除假日</h2>
         <form id="addHolidayForm" class="space-y-3">
           <div>
@@ -726,12 +769,12 @@
         <div class="pt-3 border-t border-dashed border-timber">
           <button id="btnSeed2027Holidays" type="button"
             class="w-full py-2 rounded-xl bg-gold-soft hover:bg-gold/25 border border-gold/50 text-gold-dark text-xs font-bold transition">
-            一鍵補齊 2027 年 17 天國定假日
+            一鍵補齊 2027 年 18 天國定假日（含 9/3 軍人節）
           </button>
         </div>
       </div>
 
-      <div class="lg:col-span-8 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6 space-y-4">
+      <div id="holidaysListCard" class="lg:col-span-12 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-timber">
           <div>
             <h2 class="font-serif text-xl font-black text-crimson-dark">2027 年國定假日排除清單</h2>
@@ -914,16 +957,19 @@
 
   <script>
     /*************************************************************************
-     * 2027 年・總隊部伙食智慧統計表（前端 v3.8）
+     * 2027 年・總隊部伙食智慧統計表（前端 v3.9）
      * 全程使用 Content-Type: text/plain 呼叫 Apps Script Web App API
      *************************************************************************/
     const API_URL = 'https://script.google.com/macros/s/AKfycbwlvDyOzU1S-5cxNSgLs8AEYakN0-hCk3xF23W-DjN0FXrcPoIvPioaeqwwCWPQVSVU/exec';
     const FILLER_CACHE_KEY = 'meal_stats_2027_last_filler';
+    const ADMIN_AUTH_STORAGE_KEY = 'meal_stats_2027_admin_auth';
 
     const state = {
       activeTab: 'register',
       activeMonth: 1,
       defaultMonth: 1,
+      adminUnlocked: false,
+      adminPassword: '',
       meta: {
         unitTypes: ['學生', '建制'],
         squadrons: [
@@ -961,9 +1007,70 @@
       if (!res.ok) throw new Error(`伺服器回應異常（HTTP ${res.status}）`);
       const data = await res.json();
       if (!data || data.ok === false) {
+        if (data && data.code === 'UNAUTHORIZED' && action !== 'verifyAdmin') {
+          lockAdminMode(false);
+        }
         throw new Error(data?.error || '操作失敗，請稍後再試。');
       }
       return data;
+    }
+
+    /* ================= 編輯者管理模式（sessionStorage，關閉分頁即自動上鎖） ================= */
+    function restoreAdminSession() {
+      try {
+        const raw = sessionStorage.getItem(ADMIN_AUTH_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.unlocked === true && typeof parsed.password === 'string' && parsed.password) {
+          state.adminUnlocked = true;
+          state.adminPassword = parsed.password;
+        }
+      } catch (err) {
+        state.adminUnlocked = false;
+        state.adminPassword = '';
+      }
+    }
+
+    function saveAdminSession(password) {
+      state.adminUnlocked = true;
+      state.adminPassword = password;
+      try {
+        sessionStorage.setItem(ADMIN_AUTH_STORAGE_KEY, JSON.stringify({ unlocked: true, password }));
+      } catch (err) {}
+      syncAdminModeUI();
+    }
+
+    function lockAdminMode(notify = true) {
+      state.adminUnlocked = false;
+      state.adminPassword = '';
+      try { sessionStorage.removeItem(ADMIN_AUTH_STORAGE_KEY); } catch (err) {}
+      syncAdminModeUI();
+      if (notify) showToast('已鎖定並登出編輯者管理模式');
+    }
+
+    function syncAdminModeUI() {
+      const unlocked = Boolean(state.adminUnlocked);
+      document.getElementById('classesLockBanner')?.classList.toggle('hidden', unlocked);
+      document.getElementById('classesUnlockedBanner')?.classList.toggle('hidden', !unlocked);
+      document.getElementById('addClassCard')?.classList.toggle('hidden', !unlocked);
+      const clsListCard = document.getElementById('classesListCard');
+      if (clsListCard) {
+        clsListCard.classList.toggle('lg:col-span-8', unlocked);
+        clsListCard.classList.toggle('lg:col-span-12', !unlocked);
+      }
+
+      document.getElementById('holidaysLockNotice')?.classList.toggle('hidden', unlocked);
+      document.getElementById('addHolidayCard')?.classList.toggle('hidden', !unlocked);
+      const holListCard = document.getElementById('holidaysListCard');
+      if (holListCard) {
+        holListCard.classList.toggle('lg:col-span-8', unlocked);
+        holListCard.classList.toggle('lg:col-span-12', !unlocked);
+      }
+
+      if (state.classes.length || (state.meta.squadrons && state.meta.squadrons.length)) {
+        renderClassesView();
+        renderHolidaysView();
+      }
     }
 
     function setConnectionStatus(status, text) {
@@ -1035,7 +1142,7 @@
           `2027 年 ${state.activeMonth} 月・共 ${state.meta.weeks.length} 週 / ${state.meta.totalWorkdays || 0} 個工作日（已排除 ${(state.meta.holidays || []).length} 天國定假日）`;
         document.getElementById('migrationBanner').classList.toggle('hidden', !state.meta.needsMigration);
 
-        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '3.8'}・即時同步`);
+        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '3.9'}・即時同步`);
         renderAllViews();
       } catch (err) {
         setConnectionStatus('err', '連線失敗');
@@ -2176,6 +2283,7 @@
                       ${c.note ? ` ｜ 備註：${esc(c.note)}` : ''}
                     </div>
                   </div>
+                  ${state.adminUnlocked ? `
                   <div class="flex items-center gap-1.5 text-xs">
                     <button type="button" data-edit-cls="${esc(c.classId)}" class="px-3 py-1.5 rounded-xl bg-bamboo hover:bg-timber font-bold text-ink">編輯</button>
                     <button type="button" data-del-cls="${esc(c.classId)}" ${delState.canDelete ? '' : 'disabled'} title="${esc(delTitle)}"
@@ -2183,6 +2291,7 @@
                       刪除
                     </button>
                   </div>
+                  ` : `<span class="text-[11px] text-stone-400 font-medium">🔒 唯讀</span>`}
                 </div>
               `;
               }).join('') : '<div class="px-4 py-3 text-xs text-tea">此中隊尚未建立班隊</div>'}
@@ -2205,7 +2314,7 @@
             : `確定要刪除班隊「${cls.className}」（${cls.defaultSquadron}）嗎？`;
           openConfirm('刪除班隊', confirmMsg, async () => {
             try {
-              const res = await callApi('deleteClass', { classId: cls.classId });
+              const res = await callApi('deleteClass', { classId: cls.classId, adminPassword: state.adminPassword });
               showToast(res.message || '已刪除班隊');
               await loadInitData(state.activeMonth);
             } catch (err) {
@@ -2231,7 +2340,10 @@
           <td class="py-2.5 px-3 font-bold text-ink">${esc(h.name)}</td>
           <td class="py-2.5 px-3 text-tea">${esc(h.note || '—')}</td>
           <td class="py-2.5 px-3 text-center">
-            <button type="button" data-del-hol="${esc(h.date)}" class="px-2.5 py-1 rounded-lg bg-crimson-soft hover:bg-crimson text-crimson-dark hover:text-white font-bold transition">移除</button>
+            ${state.adminUnlocked
+              ? `<button type="button" data-del-hol="${esc(h.date)}" class="px-2.5 py-1 rounded-lg bg-crimson-soft hover:bg-crimson text-crimson-dark hover:text-white font-bold transition">移除</button>`
+              : `<span class="text-[11px] text-stone-400">🔒 唯讀</span>`
+            }
           </td>
         </tr>
       `).join('') : '<tr><td colspan="4" class="py-6 text-center text-tea">目前無排除假日</td></tr>';
@@ -2242,7 +2354,7 @@
           if (!target) return;
           openConfirm('移除假日設定', `確定要移除 ${target.date}（${target.name}）的排除設定嗎？`, async () => {
             try {
-              const res = await callApi('deleteHoliday', { date: target.date });
+              const res = await callApi('deleteHoliday', { date: target.date, adminPassword: state.adminPassword });
               showToast(res.message || '已移除假日');
               await loadInitData(state.activeMonth);
             } catch (err) {
@@ -2440,13 +2552,46 @@
         loadInitData(Number(e.target.value));
       });
       document.getElementById('btnSaveDefaultMonth').addEventListener('click', async () => {
+        if (!state.adminUnlocked) {
+          showToast('請先至「班隊管理」輸入編輯者密碼解鎖後，再設定系統預設月份。', true);
+          switchTab('classes');
+          setTimeout(() => document.getElementById('adminPasswordInput')?.focus(), 80);
+          return;
+        }
         const m = Number(document.getElementById('activeMonthSelect').value);
         try {
-          const res = await callApi('setActiveMonth', { month: m });
+          const res = await callApi('setActiveMonth', { month: m, adminPassword: state.adminPassword });
           showToast(res.message || `已將 2027 年 ${m} 月設為預設`);
         } catch (err) {
           showToast(err.message, true);
         }
+      });
+      document.getElementById('btnRefreshAll').addEventListener('click', () => loadInitData(state.activeMonth));
+
+      // 編輯者解鎖與鎖定事件（所有驗證一律透過後端 API 比對試算表）
+      document.getElementById('adminUnlockForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const pwdInput = document.getElementById('adminPasswordInput');
+        const pwd = pwdInput.value;
+        if (!pwd) { showToast('請輸入編輯者密碼', true); return; }
+        const btn = document.getElementById('btnAdminUnlock');
+        btn.disabled = true;
+        try {
+          const res = await callApi('verifyAdmin', { adminPassword: pwd });
+          pwdInput.value = '';
+          saveAdminSession(pwd);
+          showToast(res.message || '編輯者驗證成功，已解鎖管理功能');
+        } catch (err) {
+          pwdInput.select();
+          showToast(err.message || '編輯者密碼錯誤，請重新輸入。', true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      document.getElementById('btnAdminLock').addEventListener('click', () => lockAdminMode(true));
+      document.getElementById('btnJumpToUnlock').addEventListener('click', () => {
+        switchTab('classes');
+        setTimeout(() => document.getElementById('adminPasswordInput')?.focus(), 80);
       });
       document.getElementById('btnRefreshAll').addEventListener('click', () => loadInitData(state.activeMonth));
 
@@ -2609,6 +2754,7 @@
         btn.disabled = true;
         try {
           const res = await callApi('addClass', {
+            adminPassword: state.adminPassword,
             className: document.getElementById('clsName').value.trim(),
             defaultSquadron: document.getElementById('clsSquadron').value,
             headcount: Number(document.getElementById('clsHeadcount').value || 0),
@@ -2631,6 +2777,7 @@
         e.preventDefault();
         try {
           const res = await callApi('addHoliday', {
+            adminPassword: state.adminPassword,
             date: document.getElementById('holDate').value,
             name: document.getElementById('holName').value.trim(),
             note: document.getElementById('holNote').value.trim(),
@@ -2644,7 +2791,7 @@
       });
       document.getElementById('btnSeed2027Holidays').addEventListener('click', async () => {
         try {
-          const res = await callApi('seed2027Holidays');
+          const res = await callApi('seed2027Holidays', { adminPassword: state.adminPassword });
           showToast(res.message || '已完成 2027 國定假日補齊');
           await loadInitData(state.activeMonth);
         } catch (err) {
@@ -2724,6 +2871,7 @@
         btn.disabled = true;
         try {
           const res = await callApi('updateClass', {
+            adminPassword: state.adminPassword,
             classId: document.getElementById('editClsId').value,
             className: document.getElementById('editClsName').value.trim(),
             defaultSquadron: document.getElementById('editClsSquadron').value,
@@ -2760,7 +2908,9 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      restoreAdminSession();
       bindEvents();
+      syncAdminModeUI();
       switchTab('register');
       loadInitData();
     });
