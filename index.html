@@ -1688,26 +1688,6 @@
       if (noteEl) noteEl.remove();
     }
 
-      syncMajorCourseHcBadge();
-    }
-
-    function syncEditMealMaxBounds() {
-      const hc = parseInt(document.getElementById('editRecClassHeadcount').value || '0', 10) || 0;
-      ['editRecBreakfast', 'editRecLunch', 'editRecDinner'].forEach(id => {
-        const inp = document.getElementById(id);
-        if (!inp) return;
-        if (hc > 0) inp.max = String(hc);
-        else inp.removeAttribute('max');
-      });
-      const vegInp = document.getElementById('editRecVeg');
-      const vegHint = document.getElementById('editRecVegLimitHint');
-      if (vegInp) vegInp.removeAttribute('max');
-      if (vegHint) {
-        vegHint.textContent = '';
-        vegHint.classList.add('hidden');
-      }
-    }
-
     function getCurrentRegTargetIdentity() {
       const isStaff = getSelectedUnitType() === '建制';
       const squadron = isStaff ? document.getElementById('regStaffUnit').value : document.getElementById('regSquadron').value;
@@ -3373,9 +3353,6 @@
         });
         updateZeroCancelHint();
         showToast('已套用次日三餐人數至後續工作日（不覆蓋首日，已略過鎖定欄位）');
-      });
-        updateZeroCancelHint();
-        showToast('已套用首日三餐人數（每週最後一天晚餐維持固定為 0）');
       });
 
       // 送出整週登記
