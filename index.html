@@ -342,35 +342,6 @@
             <div id="weekDaysInputContainer" class="space-y-2"></div>
             <div id="regZeroCancelHint" class="hidden mt-2 rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs font-bold text-amber-900"></div>
           </div>
-              <div>
-                <label for="regVegCount" class="block text-sm font-bold text-jade-dark mb-1">
-                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-jade text-white text-[11px] font-bold mr-1">6</span>
-                  素食：
-                </label>
-                <div class="flex items-center gap-1.5">
-                  <input id="regVegCount" type="number" min="0" step="1" value="0" placeholder="0"
-                    class="w-full px-3 py-2 rounded-xl bg-jade-soft/75 border border-jade/40 text-sm font-bold text-jade-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-jade" />
-                  <span class="text-sm font-bold text-jade-dark shrink-0">人</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 7. 三餐人數（星期一～星期五，不含素食；每週最後一天晚餐鎖定為 0；最大不得超過班隊人數） -->
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span class="text-sm font-bold text-ink">
-                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-crimson text-[#FFF8EC] text-[11px] font-bold mr-1">7</span>
-                三餐人數（星期一～星期五，不含素食） <span class="text-crimson">*</span>
-              </span>
-              <button type="button" id="btnCopyFirstDay"
-                class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gold-soft hover:bg-gold/25 text-gold-dark border border-gold/40 transition">
-                套用首日數值
-              </button>
-            </div>
-            <p class="text-[11px] text-crimson-dark mb-2">※ 三餐人數最大不可超過班隊人數；每週最後一天晚餐固定以 0 計算，已自動鎖定不可填寫。</p>
-            <div id="weekDaysInputContainer" class="space-y-2"></div>
-          </div>
 
           <!-- 8. 重大課程（新增「無」勾選；可自由新增多筆，日期不可超過受訓期間，自動帶入班隊人數） -->
           <div class="rounded-2xl bg-gold-soft/55 border border-gold/40 p-3.5 space-y-3">
@@ -1690,6 +1661,390 @@
       }
     }
 
+    function applyMajorCourseDateBounds(containerId, cls) {
+      const minD = (cls && cls.startDate) ? cls.startDate : '2027-01-01';
+      const maxD = (cls && cls.endDate) ? cls.endDate : '2027-12-31';
+      document.querySelectorAll(`#${containerId} .mc-start, #${containerId} .mc-end`).forEach(inp => {
+        inp.min = minD;
+        inp.max = maxD;
+      });
+    }
+
+    function toggleMajorCourseNoneState(checkboxId, containerId, addBtnId) {
+      const isNone = document.getElementById(checkboxId).checked;
+      const container = document.getElementById(containerId);
+      const addBtn = document.getElementById(addBtnId);
+      addBtn.disabled = isNone;
+      container.classList.toggle('opacity-45', isNone);
+      container.classList.toggle('pointer-events-none', isNone);
+      container.querySelectorAll('input, button').forEach(el => { el.disabled = isNone; });
+    }
+
+    /* ================= 動態多筆重大課程項目（可自由新增第 2、3 個…） ================= */
+    function renderMajorCourseCardHtml(index, item = {}, isEditModal = false, cls = null) {
+      const idxLabel = `重大課程 ${index + 1}`;
+      const minD = (cls && cls.startDate) ? cls.startDate : '2027-01-01';
+      const maxD = (cls && cls.endDate) ? cls.endDate : '2027-12-31';
+      return `
+        <div class="mc-item rounded-xl bg-paper border border-gold/45 p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="mc-title text-xs font-bold text-gold-dark">${idxLabel}</span>
+            <div class="flex items-center gap-1.5">
+              ${!isEditModal ? `<button type="button" class="btn-mc-week text-[11px] font-bold px-2 py-0.5 rounded-lg bg-gold-soft hover:bg-gold/25 text-gold-dark border border-gold/40">帶入本週區間</button>` : ''}
+              ${index > 0 ? `<button type="button" class="btn-mc-remove text-[11px] font-bold px-2 py-0.5 rounded-lg bg-crimson-soft hover:bg-crimson text-crimson-dark hover:text-white transition">移除</button>` : ''}
+            </div>
+          </div>
+          <input type="text" maxlength="200" value="${esc(item.name || '')}"
+            placeholder="實彈射擊-地點、戰鬥教練、夜教"
+            class="mc-name w-full px-3 py-2 rounded-xl bg-stone-100 border border-stone-300 text-xs sm:text-sm text-ink placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-tea shrink-0">起</span>
+              <input type="date" min="${esc(minD)}" max="${esc(maxD)}" value="${esc(item.startDate || '')}"
+                class="mc-start w-full px-2.5 py-1.5 rounded-xl bg-rice border border-timber text-xs text-ink" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-tea shrink-0">訖</span>
+              <input type="date" min="${esc(minD)}" max="${esc(maxD)}" value="${esc(item.endDate || '')}"
+                class="mc-end w-full px-2.5 py-1.5 rounded-xl bg-rice border border-timber text-xs text-ink" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindMajorCourseContainerEvents(containerEl, isEditModal = false) {
+      const renumber = () => {
+        containerEl.querySelectorAll('.mc-item').forEach((card, idx) => {
+          const t = card.querySelector('.mc-title');
+          if (t) t.textContent = `重大課程 ${idx + 1}`;
+        });
+      };
+      containerEl.querySelectorAll('.btn-mc-week').forEach(btn => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const wk = (state.meta.weeks || []).find(w => w.weekKey === document.getElementById('regWeek').value);
+          if (!wk) return;
+          const cls = getClassById(document.getElementById('regClass').value);
+          let sDate = wk.startDate;
+          let eDate = wk.endDate;
+          if (cls && cls.startDate && sDate < cls.startDate) sDate = cls.startDate;
+          if (cls && cls.endDate && eDate > cls.endDate) eDate = cls.endDate;
+          if (sDate > eDate) {
+            showToast('本週日期皆超出此班隊受訓期間，無法帶入', true);
+            return;
+          }
+          const card = btn.closest('.mc-item');
+          card.querySelector('.mc-start').value = sDate;
+          card.querySelector('.mc-end').value = eDate;
+          showToast(`已帶入區間 ${sDate} ～ ${eDate}`);
+        });
+      });
+      containerEl.querySelectorAll('.btn-mc-remove').forEach(btn => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          btn.closest('.mc-item')?.remove();
+          renumber();
+        });
+      });
+    }
+
+    function resetMajorCoursesContainer(containerId, items = [], isEditModal = false) {
+      const el = document.getElementById(containerId);
+      const cls = isEditModal
+        ? getClassById(document.getElementById('editRecClass').value)
+        : getClassById(document.getElementById('regClass').value);
+      const list = items && items.length ? items : [{ name: '', startDate: '', endDate: '' }];
+      el.innerHTML = list.map((it, idx) => renderMajorCourseCardHtml(idx, it, isEditModal, cls)).join('');
+      bindMajorCourseContainerEvents(el, isEditModal);
+    }
+
+    function appendMajorCourseItem(containerId, isEditModal = false) {
+      const el = document.getElementById(containerId);
+      const cls = isEditModal
+        ? getClassById(document.getElementById('editRecClass').value)
+        : getClassById(document.getElementById('regClass').value);
+      const idx = el.querySelectorAll('.mc-item').length;
+      el.insertAdjacentHTML('beforeend', renderMajorCourseCardHtml(idx, {}, isEditModal, cls));
+      bindMajorCourseContainerEvents(el, isEditModal);
+    }
+
+    function collectMajorCourses(containerId, cls, noneCheckboxId) {
+      if (noneCheckboxId && document.getElementById(noneCheckboxId)?.checked) {
+        return { ok: true, items: [], isNone: true };
+      }
+      const items = [];
+      const cards = document.querySelectorAll(`#${containerId} .mc-item`);
+      for (let i = 0; i < cards.length; i++) {
+        const name = cards[i].querySelector('.mc-name').value.trim();
+        const startDate = cards[i].querySelector('.mc-start').value;
+        const endDate = cards[i].querySelector('.mc-end').value;
+        if (!name && !startDate && !endDate) continue;
+        if ((startDate && !endDate) || (!startDate && endDate)) {
+          return { ok: false, error: `第 ${i + 1} 個重大課程：日期區間請同時選擇起、訖日，或兩欄皆留空` };
+        }
+        if (startDate && endDate && startDate > endDate) {
+          return { ok: false, error: `第 ${i + 1} 個重大課程：起始日期不可晚於結束日期` };
+        }
+        if (cls && startDate && (!isDateInClassRange(startDate, cls) || !isDateInClassRange(endDate, cls))) {
+          return { ok: false, error: `第 ${i + 1} 個重大課程：日期不可超過「${cls.className}」受訓期間（${cls.startDate} ～ ${cls.endDate}）` };
+        }
+        if (startDate && !name) {
+          return { ok: false, error: `第 ${i + 1} 個重大課程：已選擇日期區間，請填寫重大課程內容` };
+        }
+        items.push({ name, startDate, endDate });
+      }
+      return { ok: true, items, isNone: false };
+    }
+
+    /* ================= 伙食建議快選（無 / 用餐滿意 / 尚可加強）組合與解析 ================= */
+    function bindSuggestionChecks(selector) {
+      const boxes = [...document.querySelectorAll(selector)];
+      boxes.forEach(box => {
+        box.addEventListener('change', () => {
+          if (box.value === '無' && box.checked) {
+            boxes.forEach(other => { if (other !== box) other.checked = false; });
+          } else if (box.value !== '無' && box.checked) {
+            const noneBox = boxes.find(b => b.value === '無');
+            if (noneBox) noneBox.checked = false;
+          }
+        });
+      });
+    }
+
+    function composeSuggestionValue(checkboxSelector, textInputId) {
+      const checked = [...document.querySelectorAll(checkboxSelector)].filter(b => b.checked).map(b => b.value);
+      const text = document.getElementById(textInputId).value.trim();
+      if (checked.includes('無') && !text) return '無';
+      const tags = checked.filter(v => v !== '無');
+      if (tags.length && text) return `【${tags.join('、')}】${text}`;
+      if (tags.length) return tags.join('、');
+      return text;
+    }
+
+    function hydrateSuggestionFields(rawStr, checkboxSelector, textInputId) {
+      const boxes = [...document.querySelectorAll(checkboxSelector)];
+      boxes.forEach(b => { b.checked = false; });
+      const s = String(rawStr || '').trim();
+      if (!s) {
+        document.getElementById(textInputId).value = '';
+        return;
+      }
+      if (s === '無') {
+        const noneBox = boxes.find(b => b.value === '無');
+        if (noneBox) noneBox.checked = true;
+        document.getElementById(textInputId).value = '';
+        return;
+      }
+      let rest = s;
+      const m = s.match(/^【([^】]+)】(.*)$/);
+      if (m) {
+        const tagParts = m[1].split('、');
+        boxes.forEach(b => { if (tagParts.includes(b.value)) b.checked = true; });
+        rest = m[2].trim();
+      } else {
+        const exactParts = s.split('、');
+        const allKnown = exactParts.every(p => ['用餐滿意', '尚可加強'].includes(p));
+        if (allKnown) {
+          boxes.forEach(b => { if (exactParts.includes(b.value)) b.checked = true; });
+          rest = '';
+        }
+      }
+      document.getElementById(textInputId).value = rest;
+    }
+
+    function renderWeekDayInputs() {
+      const container = document.getElementById('weekDaysInputContainer');
+      const weekKey = document.getElementById('regWeek').value;
+      const week = (state.meta.weeks || []).find(w => w.weekKey === weekKey);
+      const isStaff = getSelectedUnitType() === '建制';
+      const cls = isStaff ? null : getClassById(document.getElementById('regClass').value);
+
+      if (!week) {
+        container.innerHTML = '<div class="text-xs text-tea p-3 rounded-xl bg-rice border border-timber">本月無可登記的工作日。</div>';
+        return;
+      }
+
+      const slots = week.slots || week.days.map(d => ({ ...d, isWorkday: true, isInMonth: true, isHoliday: false }));
+      container.innerHTML = slots.map(slot => {
+        const inRange = isDateInClassRange(slot.date, cls);
+        const editable = slot.isWorkday && inRange;
+        const isLastDay = Boolean(slot.isLastWorkdayOfWeek) || (slot.date === week.endDate);
+        let lockReason = '';
+        if (!slot.isInMonth) lockReason = '非本月';
+        else if (slot.isHoliday) lockReason = `國定假日：${slot.holidayName}`;
+        else if (!inRange) lockReason = '超出班隊受訓區間';
+
+        if (!editable) {
+          return `
+            <div class="rounded-xl bg-stone-100/90 border border-stone-200 px-3 py-2 flex items-center justify-between text-xs text-stone-400">
+              <span class="font-bold">${esc(slot.weekdayFull || ('星期' + slot.weekdayLabel))}（${esc(slot.shortDate)}）</span>
+              <span class="px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-500 text-[11px]">已鎖定・${esc(lockReason)}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="day-row rounded-xl bg-rice/80 border border-timber px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-date="${esc(slot.date)}">
+            <div class="text-xs font-bold text-ink min-w-[112px]">
+              ${esc(slot.weekdayFull || ('星期' + slot.weekdayLabel))}
+              <span class="text-crimson ml-0.5">(${esc(slot.shortDate)})</span>
+              ${isLastDay ? `<div class="text-[10px] font-normal text-crimson-dark">末日・晚餐固定0</div>` : ''}
+            </div>
+            <div class="grid grid-cols-3 gap-2 flex-1">
+              <label class="flex items-center gap-1 text-xs font-medium text-gold-dark">
+                <span class="shrink-0">早餐</span>
+                <input type="number" min="0" step="1" data-meal="breakfast" placeholder="0"
+                  class="meal-num w-full px-2 py-1 rounded-lg bg-paper border border-timber text-center font-bold text-ink focus:outline-none focus:ring-2 focus:ring-gold" />
+                <span class="shrink-0 text-tea">人</span>
+              </label>
+              <label class="flex items-center gap-1 text-xs font-medium text-crimson-dark">
+                <span class="shrink-0">中餐</span>
+                <input type="number" min="0" step="1" data-meal="lunch" placeholder="0"
+                  class="meal-num w-full px-2 py-1 rounded-lg bg-paper border border-timber text-center font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60" />
+                <span class="shrink-0 text-tea">人</span>
+              </label>
+              <label class="flex items-center gap-1 text-xs font-medium ${isLastDay ? 'text-stone-400' : 'text-ink'}">
+                <span class="shrink-0">晚餐</span>
+                <input type="number" min="0" step="1" data-meal="dinner" value="${isLastDay ? '0' : ''}" placeholder="0" ${isLastDay ? 'disabled readonly title="每週最後一天晚餐固定為 0，不可填寫"' : ''}
+                  class="meal-num w-full px-2 py-1 rounded-lg border text-center font-bold ${isLastDay ? 'bg-stone-200 border-stone-300 text-stone-500 cursor-not-allowed' : 'bg-paper border-timber text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60'}" />
+                <span class="shrink-0 text-tea">人</span>
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+      syncMealInputMaxBounds();
+      updateZeroCancelHint();
+    }
+
+    function syncFilterClassSelect(sqSelectId, clsSelectId, allLabel) {
+      const sq = document.getElementById(sqSelectId).value;
+      const clsSel = document.getElementById(clsSelectId);
+      const prev = clsSel.value;
+      const list = sq ? (state.classesBySquadron[sq] || []) : state.classes;
+      clsSel.innerHTML = `<option value="">${allLabel}</option>` + list.map(c =>
+        `<option value="${esc(c.classId)}">${esc(c.className)}（${esc(c.defaultSquadron)}）</option>`
+      ).join('');
+      if ([...clsSel.options].some(o => o.value === prev)) clsSel.value = prev;
+    }
+
+    function getFilteredRecords() {
+      const w = document.getElementById('filterRecWeek').value;
+      const sq = document.getElementById('filterRecSquadron').value;
+      const cid = document.getElementById('filterRecClass').value;
+      return state.records.filter(r => {
+        if (w && r.weekKey !== w) return false;
+        if (sq && r.squadron !== sq) return false;
+        if (cid && r.classId !== cid) return false;
+        return true;
+      });
+    }
+
+    function renderRecordsTable() {
+      const list = getFilteredRecords();
+      document.getElementById('recordsCountBadge').textContent = `${list.length} 筆`;
+      const tbody = document.getElementById('recordsTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-tea">目前沒有符合條件的伙食登記紀錄</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(r => {
+        const mcList = (Array.isArray(r.majorCourses) && r.majorCourses.length)
+          ? r.majorCourses
+          : (r.majorCourse ? [{ name: r.majorCourse, startDate: r.majorCourseStart, endDate: r.majorCourseEnd }] : []);
+        const mcHtml = mcList.map(mc => {
+          const rg = formatRangeText(mc.startDate, mc.endDate);
+          return `<div class="text-gold-dark font-medium">📌 ${esc(mc.name)}${rg ? ` <span class="text-[10px] text-tea">(${esc(rg)})</span>` : ''}</div>`;
+        }).join('');
+        const sugHtml = r.suggestion
+          ? `<div class="text-tea truncate max-w-[160px]" title="${esc(r.suggestion)}">💬 ${esc(r.suggestion)}</div>`
+          : '';
+        return `
+          <tr class="hover:bg-rice/70 transition">
+            <td class="py-2.5 px-2.5 whitespace-nowrap">
+              <div class="font-bold text-ink">${esc(r.date)} (${esc(r.weekdayLabel)})</div>
+              <div class="text-[11px] text-crimson-dark font-medium">${esc(r.filler || '未填寫人')}</div>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-crimson-soft text-crimson-dark font-bold text-[10px]">${esc(r.squadron)}</span>
+              <div class="font-bold text-ink mt-0.5">${esc(r.className)}${r.classHeadcount > 0 ? ` <span class="text-[10px] font-normal text-tea">(${r.classHeadcount}人)</span>` : ''}</div>
+            </td>
+            <td class="py-2.5 px-2 text-center font-bold text-gold-dark tabular-nums">${r.breakfast}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-crimson tabular-nums">${r.lunch}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-ink tabular-nums">${r.dinner}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-jade-dark tabular-nums">${r.vegCount}</td>
+            <td class="py-2.5 px-2 text-[11px]">${mcHtml}${sugHtml || (!mcHtml ? '<span class="text-stone-400">—</span>' : '')}</td>
+            <td class="py-2.5 px-2 text-center whitespace-nowrap">
+              <button type="button" data-edit-rec="${esc(r.recordId)}" class="px-2 py-1 rounded-lg bg-bamboo hover:bg-timber text-ink font-bold mr-1">編輯</button>
+              <button type="button" data-del-rec="${esc(r.recordId)}" class="px-2 py-1 rounded-lg bg-crimson-soft hover:bg-crimson text-crimson-dark hover:text-white font-bold transition">刪除</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-edit-rec]').forEach(btn => {
+        btn.addEventListener('click', () => openEditRecordModal(btn.dataset.editRec));
+      });
+      tbody.querySelectorAll('[data-del-rec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.records.find(x => x.recordId === btn.dataset.delRec);
+          if (!rec) return;
+          if (!state.adminUnlocked) {
+            openDeleteAuthModal(rec.recordId);
+            return;
+          }
+          confirmAndDeleteRecord(rec);
+        });
+      });
+    }
+
+    function openDeleteAuthModal(recordId) {
+      state.pendingDeleteRecordId = recordId;
+      const pwdInp = document.getElementById('deleteAuthPasswordInput');
+      if (pwdInp) pwdInp.value = '';
+      document.getElementById('deleteAuthModal').classList.remove('hidden');
+      setTimeout(() => pwdInp?.focus(), 60);
+    }
+
+    function closeDeleteAuthModal() {
+      state.pendingDeleteRecordId = '';
+      document.getElementById('deleteAuthModal').classList.add('hidden');
+    }
+
+    function confirmAndDeleteRecord(rec) {
+      openConfirm('刪除伙食紀錄', `確定要刪除 ${rec.date} ${rec.squadron}「${rec.className}」（填寫人：${rec.filler || '未填'}）的紀錄嗎？`, async () => {
+        try {
+          const res = await callApi('deleteRecord', {
+            recordId: rec.recordId,
+            adminPassword: state.adminPassword,
+          });
+          showToast(res.message || '已刪除紀錄');
+          await loadInitData(state.activeMonth);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+    }
+
+    /* ================= 視圖 2：週次統計總覽 ================= */
+    async function refreshWeeklySummary() {
+      try {
+        const res = await callApi('getWeeklySummary', {
+          month: state.activeMonth,
+          weekKey: document.getElementById('weeklyFilterWeek').value,
+          squadron: document.getElementById('weeklyFilterSquadron').value,
+          classId: document.getElementById('weeklyFilterClass').value,
+        });
+        state.weeklySummary = res;
+        renderWeeklySummaryView();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
     function renderWeeklySummaryView() {
       const ws = state.weeklySummary;
       if (!ws) return;
@@ -2253,43 +2608,43 @@
         const cx = padL + idx * slotW + slotW / 2;
         const bx = cx - barW / 2;
         if (isVeg) {
-      tbody.querySelectorAll('[data-del-rec]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rec = state.records.find(x => x.recordId === btn.dataset.delRec);
-          if (!rec) return;
-          if (!state.adminUnlocked) {
-            openDeleteAuthModal(rec.recordId);
-            return;
+          const bh = (d.vegTotal / maxVal) * pH;
+          ctx.fillStyle = '#2D6A4F';
+          ctx.fillRect(bx, padT + pH - bh, barW, bh);
+          if (d.vegTotal > 0) {
+            ctx.fillStyle = '#1E4D38';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(String(d.vegTotal), cx, padT + pH - bh - 3);
           }
-          confirmAndDeleteRecord(rec);
-        });
-      });
-    }
-
-    function openDeleteAuthModal(recordId) {
-      state.pendingDeleteRecordId = recordId;
-      const pwdInp = document.getElementById('deleteAuthPasswordInput');
-      if (pwdInp) pwdInp.value = '';
-      document.getElementById('deleteAuthModal').classList.remove('hidden');
-      setTimeout(() => pwdInp?.focus(), 60);
-    }
-
-    function closeDeleteAuthModal() {
-      state.pendingDeleteRecordId = '';
-      document.getElementById('deleteAuthModal').classList.add('hidden');
-    }
-
-    function confirmAndDeleteRecord(rec) {
-      openConfirm('刪除伙食紀錄', `確定要刪除 ${rec.date} ${rec.squadron}「${rec.className}」（填寫人：${rec.filler || '未填'}）的紀錄嗎？`, async () => {
-        try {
-          const res = await callApi('deleteRecord', {
-            recordId: rec.recordId,
-            adminPassword: state.adminPassword,
+        } else {
+          let curY = padT + pH;
+          [
+            { val: d.breakfast, color: '#C68B2C' },
+            { val: d.lunch, color: '#9E2A2B' },
+            { val: d.dinner, color: '#4A312C' },
+          ].forEach(seg => {
+            const bh = (seg.val / maxVal) * pH;
+            if (bh > 0.5) {
+              ctx.fillStyle = seg.color;
+              ctx.fillRect(bx, curY - bh, barW, bh);
+              curY -= bh;
+            }
           });
-          showToast(res.message || '已刪除紀錄');
-          await loadInitData(state.activeMonth);
-        } catch (err) {
-          showToast(err.message, true);
+          if (d.total > 0) {
+            ctx.fillStyle = '#2C1D18';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(String(d.total), cx, curY - 3);
+          }
+        }
+
+        if (idx % skipStep === 0) {
+          ctx.fillStyle = '#6D5549';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(d.shortDate, cx, padT + pH + 6);
+          ctx.fillText(d.weekdayLabel, cx, padT + pH + 20);
         }
       });
     }
@@ -2830,6 +3185,20 @@
         updateClassRangeHintAndLock();
         updateZeroCancelHint();
       });
+
+      document.getElementById('btnCopyFirstDay').addEventListener('click', () => {
+        const rows = [...document.querySelectorAll('#weekDaysInputContainer .day-row')];
+        if (rows.length < 2) { showToast('目前可填寫天數不足 2 天'); return; }
+        const b = rows[0].querySelector('[data-meal="breakfast"]').value;
+        const l = rows[0].querySelector('[data-meal="lunch"]').value;
+        const d = rows[0].querySelector('[data-meal="dinner"]').value;
+        rows.slice(1).forEach(r => {
+          r.querySelector('[data-meal="breakfast"]').value = b;
+          r.querySelector('[data-meal="lunch"]').value = l;
+          const dinInp = r.querySelector('[data-meal="dinner"]');
+          if (dinInp && !dinInp.disabled) dinInp.value = d;
+        });
+        updateZeroCancelHint();
         showToast('已套用首日三餐人數（每週最後一天晚餐維持固定為 0）');
       });
 
