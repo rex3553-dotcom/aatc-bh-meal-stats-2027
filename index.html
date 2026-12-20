@@ -1048,7 +1048,7 @@
       loading: false,
     };
 
-    /* ================= 小伙委專用表格欄位固定排序定義 ================= */
+    /* ================= 伙委專用表格欄位固定排序定義 ================= */
     const MESS_COMMITTEE_GROUPS = {
       all: {
         label: '全部',
@@ -1937,7 +1937,7 @@
       syncMessCommitteeViewMode();
     }
 
-    /* ================= 視圖 2-B：小伙委轉置矩陣統計表 ================= */
+    /* ================= 視圖 2-B：伙委轉置矩陣統計表 ================= */
     function syncMessCommitteeViewMode() {
       const panel = document.getElementById('messCommitteePanel');
       const std = document.getElementById('weeklyStandardContainer');
@@ -2967,7 +2967,6 @@
         switchTab('classes');
         setTimeout(() => document.getElementById('adminPasswordInput')?.focus(), 80);
       });
-      document.getElementById('btnRefreshAll').addEventListener('click', () => loadInitData(state.activeMonth));
 
       // 登記表連動
       document.getElementById('regWeek').addEventListener('change', renderWeekDayInputs);
@@ -3092,7 +3091,6 @@
       });
       document.getElementById('weeklyFilterClass').addEventListener('change', refreshWeeklySummary);
 
-      // 小伙委檢視切換、大隊篩選、週次切換與 CSV 匯出
       // 伙委檢視切換、大隊篩選、週次切換與 CSV 匯出
       document.getElementById('btnToggleMessCommittee').addEventListener('click', () => {
         state.weeklyMessMode = !state.weeklyMessMode;
