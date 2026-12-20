@@ -122,7 +122,7 @@
               2027 年・總隊部伙食智慧統計表
             </h1>
             <p class="text-xs sm:text-sm text-[#F8DFAA]/90 mt-0.5">
-              依週次（星期一至星期五，自動排除國定假日）
+              數據校準、智馭後勤、精準備餐
             </p>
           </div>
         </div>
@@ -404,7 +404,7 @@
             </div>
             <button id="btnSubmitRecord" type="submit"
               class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-crimson hover:bg-crimson-dark text-[#FFF8EC] font-bold text-sm shadow-plaque transition active:scale-95 disabled:opacity-50">
-              <span>🥢</span> 確認送出整週登記
+              <span>🥢</span> 送出表單
             </button>
           </div>
 
@@ -442,8 +442,9 @@
           <select id="filterRecWeek" class="px-3 py-2 rounded-xl bg-rice border border-timber text-xs font-medium text-ink">
             <option value="">全部週次</option>
           </select>
-          <select id="filterRecSquadron" class="px-3 py-2 rounded-xl bg-rice border border-timber text-xs font-medium text-ink">
-            <option value="">全部中隊</option>
+          <select id="filterRecSquadron" disabled title="自動連動表單所選之建制單位／接訓中隊"
+            class="px-3 py-2 rounded-xl bg-stone-100 border border-stone-300 text-xs font-bold text-stone-600 cursor-not-allowed">
+            <option value="">未選擇單位／中隊</option>
           </select>
           <select id="filterRecClass" class="px-3 py-2 rounded-xl bg-rice border border-timber text-xs font-medium text-ink">
             <option value="">全部班隊</option>
@@ -1054,6 +1055,9 @@
       adminRole: '',
       adminAllowedSquadrons: [],
       pendingDeleteRecordId: '',
+      selectedRecordSquadron: '',
+      recordsLoading: false,
+      fullWeeklyUnitMatrix: [],
       meta: {
         unitTypes: ['學生', '建制'],
         squadrons: [
@@ -1316,23 +1320,30 @@
       setRefreshSpinning(true);
       setConnectionStatus('loading', '同步試算表中…');
       try {
-        const params = monthOverride ? { month: monthOverride } : {};
+        const activeSq = getActiveFormSquadron();
+        const params = {};
+        if (monthOverride) params.month = monthOverride;
+        if (activeSq) params.squadron = activeSq;
         const data = await callApi('init', params);
         state.meta = data.meta || state.meta;
         state.activeMonth = Number(state.meta.activeMonth || state.meta.month || 1);
         state.defaultMonth = Number(state.meta.defaultMonth || 1);
         state.classes = data.classes || [];
         state.classesBySquadron = data.classesBySquadron || {};
-        state.records = data.records || [];
+        state.selectedRecordSquadron = activeSq;
+        state.records = activeSq ? (data.records || []) : [];
         state.weeklySummary = data.weeklySummary || null;
         state.dashboard = data.dashboard || null;
+        if (data.dashboard && Array.isArray(data.dashboard.weeklyUnitMatrix)) {
+          state.fullWeeklyUnitMatrix = data.dashboard.weeklyUnitMatrix;
+        }
 
         document.getElementById('activeMonthSelect').value = String(state.activeMonth);
         document.getElementById('headerWorkdayMeta').textContent =
           `2027 年 ${state.activeMonth} 月・共 ${state.meta.weeks.length} 週 / ${state.meta.totalWorkdays || 0} 個工作日（已排除 ${(state.meta.holidays || []).length} 天國定假日）`;
         document.getElementById('migrationBanner').classList.toggle('hidden', !state.meta.needsMigration);
 
-        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '4.2'}・即時同步`);
+        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '4.3'}・即時同步`);
         renderAllViews();
       } catch (err) {
         setConnectionStatus('err', '連線失敗');
@@ -1340,6 +1351,47 @@
       } finally {
         state.loading = false;
         setRefreshSpinning(false);
+      }
+    }
+
+    function getActiveFormSquadron() {
+      const isStaff = getSelectedUnitType() === '建制';
+      return isStaff
+        ? (document.getElementById('regStaffUnit')?.value || '')
+        : (document.getElementById('regSquadron')?.value || '');
+    }
+
+    async function loadUnitRecords(squadronOverride) {
+      const sq = squadronOverride !== undefined ? squadronOverride : getActiveFormSquadron();
+      state.selectedRecordSquadron = sq;
+      const sqFilterEl = document.getElementById('filterRecSquadron');
+      if (sqFilterEl) {
+        sqFilterEl.value = sq;
+        syncFilterClassSelect('filterRecSquadron', 'filterRecClass', '全部班隊');
+      }
+      if (!sq) {
+        state.records = [];
+        state.recordsLoading = false;
+        renderRecordsTable();
+        updateZeroCancelHint();
+        return;
+      }
+      state.recordsLoading = true;
+      renderRecordsTable();
+      try {
+        const res = await callApi('getRecords', { month: state.activeMonth, squadron: sq });
+        if (getActiveFormSquadron() === sq) {
+          state.records = res.items || [];
+          state.recordsLoading = false;
+          renderRecordsTable();
+          updateZeroCancelHint();
+        }
+      } catch (err) {
+        if (getActiveFormSquadron() === sq) {
+          state.recordsLoading = false;
+          renderRecordsTable();
+        }
+        showToast(err.message || '載入所屬單位本月紀錄失敗', true);
       }
     }
     function fillSquadronSelect(selectEl, includeAllLabel = '', includeStaff = false, allowedList = null) {
@@ -1468,7 +1520,10 @@
       fillSquadronSelect(document.getElementById('regSquadron'));
       fillStaffUnitSelect(document.getElementById('regStaffUnit'));
       fillWeekSelect(document.getElementById('filterRecWeek'), '全部週次');
-      fillSquadronSelect(document.getElementById('filterRecSquadron'), '全部單位／中隊', true);
+      fillSquadronSelect(document.getElementById('filterRecSquadron'), '未選擇單位／中隊', true);
+      const activeSq = getActiveFormSquadron();
+      document.getElementById('filterRecSquadron').value = activeSq;
+      state.selectedRecordSquadron = activeSq;
       syncFilterClassSelect('filterRecSquadron', 'filterRecClass', '全部班隊');
       syncRegisterClasses();
       syncUnitTypeUI();
@@ -1555,22 +1610,11 @@
         else inp.removeAttribute('max');
       });
 
-      // 素食人數上限動態設定為 Math.floor(hc / 2)
-      const maxVeg = hc > 0 ? Math.floor(hc / 2) : null;
-      const curVeg = parseInt(vegInput.value || '0', 10) || 0;
-      if (maxVeg !== null) {
-        vegInput.max = String(maxVeg);
-        if (curVeg > maxVeg) {
-          vegHint.textContent = `⚠ 素食人數（${curVeg} 人）不可超過班隊／建制人數的 1/2（上限 ${maxVeg} 人）`;
-          vegHint.className = 'text-[11px] font-bold text-crimson mt-1';
-        } else {
-          vegHint.textContent = `素食上限：${maxVeg} 人（不得超過總人數 1/2）`;
-          vegHint.className = 'text-[11px] text-jade-dark/80 mt-1';
-        }
-      } else {
-        vegInput.removeAttribute('max');
-        vegHint.textContent = '素食不得超過班隊／建制人數 1/2';
-        vegHint.className = 'text-[11px] text-jade-dark/80 mt-1';
+      // 素食上限靜態提示隱藏（保留送出時 vegCount <= Math.floor(classHeadcount / 2) 防呆驗證）
+      vegInput.removeAttribute('max');
+      if (vegHint) {
+        vegHint.textContent = '';
+        vegHint.classList.add('hidden');
       }
 
       syncMajorCourseHcBadge();
@@ -1586,22 +1630,10 @@
       });
       const vegInp = document.getElementById('editRecVeg');
       const vegHint = document.getElementById('editRecVegLimitHint');
-      if (vegInp && vegHint) {
-        const maxVeg = hc > 0 ? Math.floor(hc / 2) : null;
-        const curVeg = parseInt(vegInp.value || '0', 10) || 0;
-        if (maxVeg !== null) {
-          vegInp.max = String(maxVeg);
-          if (curVeg > maxVeg) {
-            vegHint.textContent = `⚠ 不可超過 1/2（上限 ${maxVeg} 人）`;
-            vegHint.className = 'text-[11px] font-bold text-crimson mt-1';
-          } else {
-            vegHint.textContent = `上限 ${maxVeg} 人（總人數 1/2）`;
-            vegHint.className = 'text-[11px] text-jade-dark/80 mt-1';
-          }
-        } else {
-          vegInp.removeAttribute('max');
-          vegHint.textContent = '';
-        }
+      if (vegInp) vegInp.removeAttribute('max');
+      if (vegHint) {
+        vegHint.textContent = '';
+        vegHint.classList.add('hidden');
       }
     }
 
@@ -1872,6 +1904,12 @@
         const inRange = isDateInClassRange(slot.date, cls);
         const editable = slot.isWorkday && inRange;
         const isLastDay = Boolean(slot.isLastWorkdayOfWeek) || (slot.date === week.endDate);
+        const isGradDay = !isStaff && Boolean(cls && cls.endDate && slot.date === cls.endDate);
+        const lockDinner = isLastDay || isGradDay;
+        const dinnerLockLabel = isGradDay ? '結訓・晚餐固定0' : (isLastDay ? '晚餐固定0' : '');
+        const dinnerLockTitle = isGradDay
+          ? '班隊結訓當日晚餐固定為 0，不可填寫'
+          : '每週最後一天晚餐固定為 0，不可填寫';
         let lockReason = '';
         if (!slot.isInMonth) lockReason = '非本月';
         else if (slot.isHoliday) lockReason = `國定假日：${slot.holidayName}`;
@@ -1891,7 +1929,7 @@
             <div class="text-xs font-bold text-ink min-w-[112px]">
               ${esc(slot.weekdayFull || ('星期' + slot.weekdayLabel))}
               <span class="text-crimson ml-0.5">(${esc(slot.shortDate)})</span>
-              ${isLastDay ? `<div class="text-[10px] font-normal text-crimson-dark">末日・晚餐固定0</div>` : ''}
+              ${lockDinner ? `<div class="text-[10px] font-normal text-crimson-dark">${dinnerLockLabel}</div>` : ''}
             </div>
             <div class="grid grid-cols-3 gap-2 flex-1">
               <label class="flex items-center gap-1 text-xs font-medium text-gold-dark">
@@ -1906,10 +1944,10 @@
                   class="meal-num w-full px-2 py-1 rounded-lg bg-paper border border-timber text-center font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60" />
                 <span class="shrink-0 text-tea">人</span>
               </label>
-              <label class="flex items-center gap-1 text-xs font-medium ${isLastDay ? 'text-stone-400' : 'text-ink'}">
+              <label class="flex items-center gap-1 text-xs font-medium ${lockDinner ? 'text-stone-400' : 'text-ink'}">
                 <span class="shrink-0">晚餐</span>
-                <input type="number" min="0" step="1" data-meal="dinner" value="${isLastDay ? '0' : ''}" placeholder="0" ${isLastDay ? 'disabled readonly title="每週最後一天晚餐固定為 0，不可填寫"' : ''}
-                  class="meal-num w-full px-2 py-1 rounded-lg border text-center font-bold ${isLastDay ? 'bg-stone-200 border-stone-300 text-stone-500 cursor-not-allowed' : 'bg-paper border-timber text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60'}" />
+                <input type="number" min="0" step="1" data-meal="dinner" value="${lockDinner ? '0' : ''}" placeholder="0" ${lockDinner ? `disabled readonly title="${dinnerLockTitle}"` : ''}
+                  class="meal-num w-full px-2 py-1 rounded-lg border text-center font-bold ${lockDinner ? 'bg-stone-200 border-stone-300 text-stone-500 cursor-not-allowed' : 'bg-paper border-timber text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60'}" />
                 <span class="shrink-0 text-tea">人</span>
               </label>
             </div>
@@ -1944,11 +1982,20 @@
     }
 
     function renderRecordsTable() {
+      const tbody = document.getElementById('recordsTableBody');
+      if (!state.selectedRecordSquadron) {
+        document.getElementById('recordsCountBadge').textContent = '0 筆';
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 px-4 text-center text-tea font-medium">請先於上方選擇建制單位或接訓中隊，以載入所屬單位之本月紀錄</td></tr>`;
+        return;
+      }
+      if (state.recordsLoading) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-tea">載入「${esc(state.selectedRecordSquadron)}」本月紀錄中…</td></tr>`;
+        return;
+      }
       const list = getFilteredRecords();
       document.getElementById('recordsCountBadge').textContent = `${list.length} 筆`;
-      const tbody = document.getElementById('recordsTableBody');
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-tea">目前沒有符合條件的伙食登記紀錄</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-tea">「${esc(state.selectedRecordSquadron)}」目前沒有符合條件的伙食登記紀錄</td></tr>`;
         return;
       }
       tbody.innerHTML = list.map(r => {
@@ -2156,9 +2203,9 @@
         dash && Array.isArray(dash.weeklyUnitMatrix) &&
         fr && fr.squadron === 'all' && fr.classId === 'all'
       );
-      const matrixWeek = canUseDashMatrix
+      const matrixWeek = (canUseDashMatrix
         ? dash.weeklyUnitMatrix.find(w => w.weekKey === weekMeta.weekKey)
-        : null;
+        : null) || (state.fullWeeklyUnitMatrix || []).find(w => w.weekKey === weekMeta.weekKey);
 
       if (matrixWeek && Array.isArray(matrixWeek.rows)) {
         matrixWeek.rows.forEach(row => {
@@ -2970,11 +3017,16 @@
       const dateStr = document.getElementById('editRecDate').value;
       const wd = (state.meta.validWorkdays || []).find(d => d.date === dateStr);
       const isLast = Boolean(wd && wd.isLastWorkdayOfWeek);
+      const isStaff = document.getElementById('editRecUnitType').value === '建制';
+      const cls = isStaff ? null : getClassById(document.getElementById('editRecClass').value);
+      const isGrad = !isStaff && Boolean(cls && cls.endDate && dateStr === cls.endDate);
+      const lockDinner = isLast || isGrad;
       const inp = document.getElementById('editRecDinner');
       const note = document.getElementById('editRecDinnerLockNote');
-      if (isLast) {
+      if (lockDinner) {
         inp.value = 0;
         inp.disabled = true;
+        note.textContent = isGrad ? '(結訓0)' : '(晚餐0)';
         note.classList.remove('hidden');
       } else {
         inp.disabled = false;
@@ -3050,7 +3102,16 @@
 
       // 建制 / 學生二選一切換
       document.querySelectorAll('input[name="regUnitType"]').forEach(radio => {
-        radio.addEventListener('change', syncUnitTypeUI);
+        radio.addEventListener('change', () => {
+          syncUnitTypeUI();
+          loadUnitRecords();
+        });
+      });
+
+      // 建制單位切換時同步上限並載入該單位本月紀錄
+      document.getElementById('regStaffUnit').addEventListener('change', () => {
+        syncMealInputMaxBounds();
+        loadUnitRecords();
       });
 
       // 載入先前固定保留的填寫人
@@ -3074,20 +3135,14 @@
       bindSuggestionChecks('.reg-sug-opt');
       bindSuggestionChecks('.edit-sug-opt');
 
-      // 班隊人數與三餐人數上限即時綁定
+      // 班隊人數、素食與三餐人數上限即時綁定
       document.getElementById('regClassHeadcount').addEventListener('input', syncMealInputMaxBounds);
       document.getElementById('regVegCount').addEventListener('input', () => {
         syncMealInputMaxBounds();
         updateZeroCancelHint();
       });
-      document.getElementById('regStaffUnit').addEventListener('change', () => {
-        syncMealInputMaxBounds();
-        updateZeroCancelHint();
-      });
       document.getElementById('editRecClassHeadcount').addEventListener('input', syncEditMealMaxBounds);
       document.getElementById('editRecVeg').addEventListener('input', syncEditMealMaxBounds);
-      document.getElementById('btnCloseWarningsBanner')?.addEventListener('click', () => renderSubmitWarnings([]));
-
       document.getElementById('weekDaysInputContainer').addEventListener('input', e => {
         if (!e.target.classList.contains('meal-num')) return;
         const hc = getEffectiveRegHeadcount();
@@ -3098,6 +3153,9 @@
         }
         updateZeroCancelHint();
       });
+
+      // 關閉非阻斷式異常警示橫幅
+      document.getElementById('btnCloseWarningsBanner')?.addEventListener('click', () => renderSubmitWarnings([]));
 
       // 儀表板每日三餐矩陣餐別與單位篩選按鈕
       document.querySelectorAll('#dashMealFilterBtns [data-dash-meal]').forEach(btn => {
@@ -3179,7 +3237,7 @@
       });
       document.getElementById('regSquadron').addEventListener('change', () => {
         syncRegisterClasses();
-        updateZeroCancelHint();
+        loadUnitRecords();
       });
       document.getElementById('regClass').addEventListener('change', () => {
         updateClassRangeHintAndLock();
