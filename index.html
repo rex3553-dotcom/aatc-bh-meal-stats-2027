@@ -474,6 +474,10 @@
             <select id="weeklyFilterClass" class="px-3 py-2 rounded-xl bg-rice border border-timber text-xs font-bold text-ink">
               <option value="">全部班隊</option>
             </select>
+            <button id="btnToggleMessCommittee" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-[#FFF8EC] text-xs font-bold shadow-card transition active:scale-95">
+              <span>🍲</span> 小伙委
+            </button>
             <button id="btnExportWeeklyCsv" type="button"
               class="px-3.5 py-2 rounded-xl bg-gold-soft hover:bg-gold/25 border border-gold/40 text-gold-dark text-xs font-bold transition">
               匯出週統計 CSV
@@ -481,10 +485,56 @@
           </div>
         </div>
 
-        <!-- 異常日期提醒 -->
-        <div id="weeklyExcludedAlert" class="hidden mb-4 rounded-xl bg-gold-soft border border-gold/40 px-3.5 py-2 text-xs text-gold-dark"></div>
-        <!-- 各週明細表容器 -->
-        <div id="weeklyTablesContainer" class="space-y-5"></div>
+        <!-- 小伙委專用統計表檢視（點擊「小伙委」後顯示） -->
+        <div id="messCommitteePanel" class="hidden space-y-4">
+          <div class="rounded-2xl bg-gradient-to-r from-bamboo/90 via-rice to-gold-soft/75 border border-timber p-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-serif font-black text-crimson-dark text-sm sm:text-base flex items-center gap-1.5">
+                <span>🍲</span> 小伙委專用統計表
+              </span>
+              <div id="mcGroupBtns" class="inline-flex bg-paper p-1 rounded-xl border border-timber text-xs font-bold gap-1">
+                <button type="button" data-mc-group="all" class="px-3 py-1 rounded-lg transition">全部</button>
+                <button type="button" data-mc-group="員大" class="px-3 py-1 rounded-lg transition">員大</button>
+                <button type="button" data-mc-group="學大" class="px-3 py-1 rounded-lg transition">學大</button>
+                <button type="button" data-mc-group="防訓" class="px-3 py-1 rounded-lg transition">防訓</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="mcWeekSelect" class="text-xs font-bold text-tea">檢視週次：</label>
+              <select id="mcWeekSelect" class="px-3 py-1.5 rounded-xl bg-paper border border-timber text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/50"></select>
+              <button id="btnExportMcCsv" type="button"
+                class="px-3 py-1.5 rounded-xl bg-gold-soft hover:bg-gold/25 border border-gold/45 text-gold-dark text-xs font-bold transition">
+                匯出小伙委 CSV
+              </button>
+              <button id="btnCloseMessCommittee" type="button"
+                class="px-3 py-1.5 rounded-xl bg-paper hover:bg-bamboo border border-timber text-ink text-xs font-bold transition">
+                返回一般總覽
+              </button>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-tea flex flex-wrap items-center justify-between gap-1 px-1">
+            <span>※ 直列為當週工作日（星期一～五）早／中／晚餐（末日晚餐固定為 0）；橫列依固定排序呈現各建制單位、接訓中隊與最右側合併總人數。</span>
+            <span class="text-crimson-dark font-bold sm:hidden">← 手機可左右滑動核對各中隊 →</span>
+          </p>
+
+          <!-- 手機 RWD 橫向滑動表格，左側星期（日期）／餐別欄位凍結 -->
+          <div class="overflow-x-auto rounded-2xl border-2 border-timber shadow-card">
+            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+              <thead id="mcTableHead" class="bg-gradient-to-r from-[#8B1E20] to-[#A63435] text-[#FFF8EC] font-bold"></thead>
+              <tbody id="mcTableBody" class="divide-y divide-timber/60 bg-paper"></tbody>
+              <tfoot id="mcTableFoot" class="bg-bamboo/85 font-black text-ink border-t-2 border-crimson/40"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- 一般週次統計總覽容器 -->
+        <div id="weeklyStandardContainer">
+          <!-- 異常日期提醒 -->
+          <div id="weeklyExcludedAlert" class="hidden mb-4 rounded-xl bg-gold-soft border border-gold/40 px-3.5 py-2 text-xs text-gold-dark"></div>
+          <!-- 各週明細表容器 -->
+          <div id="weeklyTablesContainer" class="space-y-5"></div>
+        </div>
       </div>
 
       <!-- 下方：重大課程彙整 ＋ 伙食建議清單 -->
@@ -992,8 +1042,70 @@
       dashMatrixWeekKey: '',
       dashSelectedMeal: 'breakfast', // 'breakfast' | 'lunch' | 'dinner' | 'vegCount'
       dashUnitFilter: 'all', // 'all' | '學生' | '建制'
+      weeklyMessMode: false,
+      mcGroup: 'all', // 'all' | '員大' | '學大' | '防訓'
+      mcWeekKey: '',
       confirmCb: null,
       loading: false,
+    };
+
+    /* ================= 小伙委專用表格欄位固定排序定義 ================= */
+    const MESS_COMMITTEE_GROUPS = {
+      all: {
+        label: '全部',
+        totalLabel: '合併總人數',
+        cols: [
+          { key: '總隊部', label: '總隊部(建制)', isStaff: true },
+          { key: '員大', label: '員大(建制)', isStaff: true },
+          { key: '員大員一', label: '員大員一', isStaff: false },
+          { key: '員大員二', label: '員大員二', isStaff: false },
+          { key: '員大一中', label: '員大一中', isStaff: false },
+          { key: '員大二中', label: '員大二中', isStaff: false },
+          { key: '員大三中', label: '員大三中', isStaff: false },
+          { key: '學大', label: '學大(建制)', isStaff: true },
+          { key: '學大一中', label: '學大一中', isStaff: false },
+          { key: '學大二中', label: '學大二中', isStaff: false },
+          { key: '學大三中', label: '學大三中', isStaff: false },
+          { key: '學大四中', label: '學大四中', isStaff: false },
+          { key: '學大五中', label: '學大五中', isStaff: false },
+          { key: '防訓', label: '防訓(建制)', isStaff: true },
+          { key: '防訓四中', label: '防訓四中', isStaff: false },
+          { key: '防訓五中', label: '防訓五中', isStaff: false },
+        ],
+      },
+      '員大': {
+        label: '員大',
+        totalLabel: '員大合併總人數',
+        cols: [
+          { key: '員大', label: '員大(建制)', isStaff: true },
+          { key: '員大員一', label: '員大員一', isStaff: false },
+          { key: '員大員二', label: '員大員二', isStaff: false },
+          { key: '員大一中', label: '員大一中', isStaff: false },
+          { key: '員大二中', label: '員大二中', isStaff: false },
+          { key: '員大三中', label: '員大三中', isStaff: false },
+        ],
+      },
+      '學大': {
+        label: '學大',
+        totalLabel: '學大合併總人數',
+        cols: [
+          { key: '學大', label: '學大(建制)', isStaff: true },
+          { key: '學大一中', label: '學大一中', isStaff: false },
+          { key: '學大二中', label: '學大二中', isStaff: false },
+          { key: '學大三中', label: '學大三中', isStaff: false },
+          { key: '學大四中', label: '學大四中', isStaff: false },
+          { key: '學大五中', label: '學大五中', isStaff: false },
+        ],
+      },
+      '防訓': {
+        label: '防訓',
+        totalLabel: '防訓合併總人數',
+        cols: [
+          { key: '防訓', label: '防訓(建制)', isStaff: true },
+          { key: '防訓四中', label: '防訓四中', isStaff: false },
+          { key: '防訓五中', label: '防訓五中', isStaff: false },
+        ],
+      },
     };
 
     /* ================= API 通訊核心（text/plain 防 CORS） ================= */
@@ -1789,6 +1901,240 @@
           <div class="text-crimson-dark font-medium leading-relaxed">${esc(s.suggestion)}</div>
         </div>
       `).join('') : '<p class="text-xs text-tea text-center py-6">目前無實質伙食建議（已自動略過空白與「無」）</p>';
+
+      syncMessCommitteeViewMode();
+    }
+
+    /* ================= 視圖 2-B：小伙委轉置矩陣統計表 ================= */
+    function syncMessCommitteeViewMode() {
+      const panel = document.getElementById('messCommitteePanel');
+      const std = document.getElementById('weeklyStandardContainer');
+      const toggleBtn = document.getElementById('btnToggleMessCommittee');
+      if (!panel || !std || !toggleBtn) return;
+
+      panel.classList.toggle('hidden', !state.weeklyMessMode);
+      std.classList.toggle('hidden', state.weeklyMessMode);
+
+      toggleBtn.className = state.weeklyMessMode
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold hover:bg-gold-dark text-white text-xs font-bold shadow-card transition active:scale-95 ring-2 ring-crimson/40'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-[#FFF8EC] text-xs font-bold shadow-card transition active:scale-95';
+
+      if (state.weeklyMessMode) {
+        renderMessCommitteeTable();
+      }
+    }
+
+    function getMessCommitteeLookup(weekMeta) {
+      const lookup = {};
+      const dash = state.dashboard;
+      const fr = dash && dash.filterRange ? dash.filterRange : null;
+      const canUseDashMatrix = Boolean(
+        dash && Array.isArray(dash.weeklyUnitMatrix) &&
+        fr && fr.squadron === 'all' && fr.classId === 'all'
+      );
+      const matrixWeek = canUseDashMatrix
+        ? dash.weeklyUnitMatrix.find(w => w.weekKey === weekMeta.weekKey)
+        : null;
+
+      if (matrixWeek && Array.isArray(matrixWeek.rows)) {
+        matrixWeek.rows.forEach(row => {
+          lookup[row.unitName] = row.days || {};
+        });
+        return lookup;
+      }
+
+      // 若儀表板目前套用了其他篩選，直接由當月完整 records 即時彙總，確保數據始終完整
+      const validDateSet = {};
+      (weekMeta.days || []).forEach(d => { validDateSet[d.date] = true; });
+      (state.records || []).forEach(r => {
+        if (!validDateSet[r.date]) return;
+        if (!lookup[r.squadron]) lookup[r.squadron] = {};
+        if (!lookup[r.squadron][r.date]) {
+          lookup[r.squadron][r.date] = { breakfast: 0, lunch: 0, dinner: 0, vegCount: 0 };
+        }
+        lookup[r.squadron][r.date].breakfast += Number(r.breakfast) || 0;
+        lookup[r.squadron][r.date].lunch += Number(r.lunch) || 0;
+        lookup[r.squadron][r.date].dinner += Number(r.dinner) || 0;
+        lookup[r.squadron][r.date].vegCount += Number(r.vegCount) || 0;
+      });
+      return lookup;
+    }
+
+    function buildMessCommitteeModel() {
+      const weeks = state.meta.weeks || [];
+      if (!weeks.length) return null;
+      if (!weeks.some(w => w.weekKey === state.mcWeekKey)) {
+        const weeklySelVal = document.getElementById('weeklyFilterWeek')?.value || '';
+        state.mcWeekKey = weeks.some(w => w.weekKey === weeklySelVal) ? weeklySelVal : weeks[0].weekKey;
+      }
+      const weekMeta = weeks.find(w => w.weekKey === state.mcWeekKey) || weeks[0];
+      const grpConf = MESS_COMMITTEE_GROUPS[state.mcGroup] || MESS_COMMITTEE_GROUPS.all;
+      const lookup = getMessCommitteeLookup(weekMeta);
+      const meals = [
+        { key: 'breakfast', label: '早餐', badgeCls: 'bg-gold-soft text-gold-dark border-gold/40' },
+        { key: 'lunch', label: '中餐', badgeCls: 'bg-crimson-soft text-crimson-dark border-crimson/35' },
+        { key: 'dinner', label: '晚餐', badgeCls: 'bg-bamboo text-ink border-timber' },
+      ];
+
+      const colTotalsByMeal = { breakfast: {}, lunch: {}, dinner: {} };
+      const colGrandTotals = {};
+      grpConf.cols.forEach(col => {
+        colTotalsByMeal.breakfast[col.key] = 0;
+        colTotalsByMeal.lunch[col.key] = 0;
+        colTotalsByMeal.dinner[col.key] = 0;
+        colGrandTotals[col.key] = 0;
+      });
+      const mealGrandTotals = { breakfast: 0, lunch: 0, dinner: 0 };
+      let allGrandTotal = 0;
+
+      const rows = [];
+      (weekMeta.days || []).forEach((d, dayIdx) => {
+        const isLastDay = Boolean(d.isLastWorkdayOfWeek) || (d.date === weekMeta.endDate);
+        const dayTitle = `${d.weekdayFull || ('星期' + d.weekdayLabel)}（${d.shortDate}）`;
+        meals.forEach((meal, mealIdx) => {
+          const isLockedDinner = isLastDay && meal.key === 'dinner';
+          let rowSum = 0;
+          const values = grpConf.cols.map(col => {
+            const cell = (lookup[col.key] && lookup[col.key][d.date]) ? lookup[col.key][d.date] : null;
+            const val = isLockedDinner ? 0 : (cell ? (Number(cell[meal.key]) || 0) : 0);
+            rowSum += val;
+            colTotalsByMeal[meal.key][col.key] += val;
+            colGrandTotals[col.key] += val;
+            return val;
+          });
+          mealGrandTotals[meal.key] += rowSum;
+          allGrandTotal += rowSum;
+          rows.push({
+            dayIdx,
+            mealIdx,
+            dayTitle,
+            date: d.date,
+            shortDate: d.shortDate,
+            weekdayFull: d.weekdayFull || ('星期' + d.weekdayLabel),
+            mealKey: meal.key,
+            mealLabel: meal.label,
+            mealBadgeCls: meal.badgeCls,
+            isLockedDinner,
+            values,
+            rowSum,
+          });
+        });
+      });
+
+      return {
+        weekMeta,
+        grpConf,
+        meals,
+        rows,
+        colTotalsByMeal,
+        colGrandTotals,
+        mealGrandTotals,
+        allGrandTotal,
+      };
+    }
+
+    function renderMessCommitteeTable() {
+      const sel = document.getElementById('mcWeekSelect');
+      const thead = document.getElementById('mcTableHead');
+      const tbody = document.getElementById('mcTableBody');
+      const tfoot = document.getElementById('mcTableFoot');
+      if (!sel || !thead || !tbody || !tfoot) return;
+
+      fillWeekSelect(sel);
+      if (state.mcWeekKey && [...sel.options].some(o => o.value === state.mcWeekKey)) {
+        sel.value = state.mcWeekKey;
+      } else {
+        state.mcWeekKey = sel.value;
+      }
+
+      document.querySelectorAll('#mcGroupBtns [data-mc-group]').forEach(btn => {
+        const active = btn.dataset.mcGroup === state.mcGroup;
+        btn.className = `px-3 py-1 rounded-lg transition ${
+          active ? 'bg-crimson text-[#FFF8EC] shadow-sm' : 'text-tea hover:bg-bamboo hover:text-ink'
+        }`;
+      });
+
+      const model = buildMessCommitteeModel();
+      if (!model) {
+        thead.innerHTML = '';
+        tbody.innerHTML = '<tr><td class="py-8 text-tea">本月尚無工作日資料</td></tr>';
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      const { grpConf, rows, meals, colTotalsByMeal, colGrandTotals, mealGrandTotals, allGrandTotal } = model;
+
+      thead.innerHTML = `
+        <tr>
+          <th class="sticky left-0 z-20 bg-[#7A191B] text-[#FFF8EC] py-3 px-3 text-left whitespace-nowrap border-r-2 border-[#E6C280]/50 shadow-[2px_0_6px_-2px_rgba(44,29,24,0.3)] min-w-[136px] sm:min-w-[158px]">
+            星期（日期）／餐別
+          </th>
+          ${grpConf.cols.map(col => `
+            <th class="py-3 px-2.5 whitespace-nowrap ${col.isStaff ? 'bg-[#6B1516]/85 text-[#F8DFAA]' : ''}">
+              ${esc(col.label)}
+            </th>
+          `).join('')}
+          <th class="py-3 px-3 whitespace-nowrap bg-[#5B1314] text-[#F8DFAA] border-l-2 border-[#E6C280]/50">
+            ${esc(grpConf.totalLabel)}
+          </th>
+        </tr>
+      `;
+
+      tbody.innerHTML = rows.map(r => {
+        const isFirstOfDay = r.mealIdx === 0;
+        const dayBg = r.dayIdx % 2 === 1 ? 'bg-rice/55' : 'bg-paper';
+        const stickyBg = r.dayIdx % 2 === 1 ? 'bg-[#F8F0E2]' : 'bg-[#FFFDF8]';
+        const groupBorder = isFirstOfDay && r.dayIdx > 0 ? 'border-t-2 border-timber' : '';
+        return `
+          <tr class="${dayBg} ${groupBorder} hover:bg-gold-soft/40 transition">
+            <td class="sticky left-0 z-10 ${stickyBg} py-2 px-3 text-left whitespace-nowrap border-r-2 border-timber shadow-[2px_0_6px_-2px_rgba(82,34,22,0.12)]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-ink text-xs">${esc(r.dayTitle)}</span>
+                <span class="px-1.5 py-0.5 rounded border text-[11px] font-bold ${r.mealBadgeCls}">${esc(r.mealLabel)}</span>
+              </div>
+              ${r.isLockedDinner ? '<div class="text-[10px] text-stone-400 mt-0.5">末日晚餐固定 0</div>' : ''}
+            </td>
+            ${r.values.map((val, idx) => {
+              const col = grpConf.cols[idx];
+              const cellCls = r.isLockedDinner
+                ? 'text-stone-400 bg-stone-100/70'
+                : (val > 0
+                  ? (col.isStaff ? 'font-black text-gold-dark bg-gold-soft/30' : 'font-black text-ink')
+                  : 'text-stone-400');
+              return `<td class="py-2 px-2.5 tabular-nums whitespace-nowrap ${cellCls}">${val}</td>`;
+            }).join('')}
+            <td class="py-2 px-3 font-black tabular-nums whitespace-nowrap border-l-2 border-timber ${r.isLockedDinner ? 'bg-stone-100 text-stone-500' : 'bg-crimson-soft/65 text-crimson-dark'}">
+              ${r.rowSum}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const mealFooterRows = meals.map(m => `
+        <tr class="bg-bamboo/70 border-t border-timber">
+          <td class="sticky left-0 z-10 bg-[#EFE2CA] py-2 px-3 text-left whitespace-nowrap border-r-2 border-timber shadow-[2px_0_6px_-2px_rgba(82,34,22,0.12)] font-bold text-ink">
+            全週${esc(m.label)}合計
+          </td>
+          ${grpConf.cols.map(col => `
+            <td class="py-2 px-2.5 tabular-nums font-bold ${col.isStaff ? 'text-gold-dark' : 'text-ink'}">${colTotalsByMeal[m.key][col.key]}</td>
+          `).join('')}
+          <td class="py-2 px-3 tabular-nums font-black text-crimson-dark bg-crimson-soft/75 border-l-2 border-timber">${mealGrandTotals[m.key]}</td>
+        </tr>
+      `).join('');
+
+      const grandFooterRow = `
+        <tr class="bg-crimson-soft/90 text-crimson-dark border-t-2 border-crimson/45">
+          <td class="sticky left-0 z-10 bg-[#F8DCDC] py-2.5 px-3 text-left whitespace-nowrap border-r-2 border-crimson/35 shadow-[2px_0_6px_-2px_rgba(82,34,22,0.15)] font-black">
+            全週三餐總計
+          </td>
+          ${grpConf.cols.map(col => `
+            <td class="py-2.5 px-2.5 tabular-nums font-black">${colGrandTotals[col.key]}</td>
+          `).join('')}
+          <td class="py-2.5 px-3 text-base tabular-nums font-black bg-crimson text-[#FFF8EC] border-l-2 border-crimson/45">${allGrandTotal}</td>
+        </tr>
+      `;
+
+      tfoot.innerHTML = mealFooterRows + grandFooterRow;
     }
 
     /* ================= 視圖 3：統計儀表板 ================= */
@@ -2717,6 +3063,43 @@
         refreshWeeklySummary();
       });
       document.getElementById('weeklyFilterClass').addEventListener('change', refreshWeeklySummary);
+
+      // 小伙委檢視切換、大隊篩選、週次切換與 CSV 匯出
+      document.getElementById('btnToggleMessCommittee').addEventListener('click', () => {
+        state.weeklyMessMode = !state.weeklyMessMode;
+        syncMessCommitteeViewMode();
+      });
+      document.getElementById('btnCloseMessCommittee').addEventListener('click', () => {
+        state.weeklyMessMode = false;
+        syncMessCommitteeViewMode();
+      });
+      document.querySelectorAll('#mcGroupBtns [data-mc-group]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mcGroup = btn.dataset.mcGroup;
+          renderMessCommitteeTable();
+        });
+      });
+      document.getElementById('mcWeekSelect').addEventListener('change', e => {
+        state.mcWeekKey = e.target.value;
+        renderMessCommitteeTable();
+      });
+      document.getElementById('btnExportMcCsv').addEventListener('click', () => {
+        const model = buildMessCommitteeModel();
+        if (!model) { showToast('無小伙委統計資料可匯出', true); return; }
+        const { weekMeta, grpConf, rows, meals, colTotalsByMeal, colGrandTotals, mealGrandTotals, allGrandTotal } = model;
+        const headers = ['星期（日期）', '餐別', ...grpConf.cols.map(c => c.label), grpConf.totalLabel];
+        const csvRows = rows.map(r => [r.dayTitle, r.mealLabel, ...r.values, r.rowSum]);
+        meals.forEach(m => {
+          csvRows.push(['全週合計', m.label, ...grpConf.cols.map(c => colTotalsByMeal[m.key][c.key]), mealGrandTotals[m.key]]);
+        });
+        csvRows.push(['全週三餐總計', '全部', ...grpConf.cols.map(c => colGrandTotals[c.key]), allGrandTotal]);
+        downloadCsv(
+          `2027年${state.activeMonth}月_${weekMeta.displayLabel || weekMeta.weekLabel}_小伙委_${grpConf.label}.csv`,
+          headers,
+          csvRows
+        );
+      });
+
       document.getElementById('btnExportWeeklyCsv').addEventListener('click', () => {
         const ws = state.weeklySummary;
         if (!ws || !ws.weeks?.length) { showToast('無週統計資料可匯出', true); return; }
