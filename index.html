@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>寶島大食堂・2027 年伙食統計表</title>
+  <title>2027 年・總隊部伙食智慧統計表</title>
 
   <!-- 載入典雅繁中宋體（匾額與菜單標題）＋ 清晰繁中黑體（內文與數字） -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -111,7 +111,7 @@
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6B1516]/80 border border-[#E6C280]/50 text-[#F8DFAA] text-xs font-medium">
-                總隊部餐廳・雲端同步點膳簿
+                餐廳・雲端同步點膳簿
               </span>
               <span id="connBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/25 border border-white/20 text-xs text-[#FFF8EC]">
                 <span id="connDot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
@@ -119,10 +119,10 @@
               </span>
             </div>
             <h1 class="font-serif text-2xl sm:text-3xl font-black tracking-wide text-[#FFF8EC]">
-              2027 年・接訓單位伙食統計表
+              2027 年・總隊部伙食智慧統計表
             </h1>
             <p class="text-xs sm:text-sm text-[#F8DFAA]/90 mt-0.5">
-              依週次（星期一至星期五，自動排除國定假日）統計早餐、中餐、晚餐與獨立素食人數，支援受訓區間鎖定與重大課程登錄
+              依週次（星期一至星期五，自動排除國定假日）
             </p>
           </div>
         </div>
@@ -214,7 +214,7 @@
             </h2>
             <p class="text-xs text-tea mt-1">請依序填寫以下欄位，送出後將即時寫入 Google 試算表。</p>
           </div>
-          <span class="tw-seal shrink-0 px-1.5 py-1 rounded border-2 border-crimson/70 text-crimson text-[11px] font-serif font-bold select-none">總隊部</span>
+          <span class="tw-seal shrink-0 px-1.5 py-1 rounded border-2 border-crimson/70 text-crimson text-[11px] font-serif font-bold select-none">用心辦伙</span>
         </div>
 
         <form id="registerForm" class="space-y-4">
@@ -302,10 +302,10 @@
               <div>
                 <label for="regClassHeadcount" class="block text-sm font-bold text-ink mb-1">
                   <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-crimson text-[#FFF8EC] text-[11px] font-bold mr-1">5</span>
-                  <span id="regHeadcountLabel">班隊人數：</span> <span class="text-crimson">*</span>
+                  <span id="regHeadcountLabel">班隊人數：</span>
                 </label>
                 <div class="flex items-center gap-1.5">
-                  <input id="regClassHeadcount" type="number" min="1" step="1" required placeholder="例如：35"
+                  <input id="regClassHeadcount" type="number" min="1" step="1" placeholder="留白將自動帶入預設人數"
                     class="w-full px-3 py-2 rounded-xl bg-paper border border-timber text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/60" />
                   <span class="text-sm font-bold text-tea shrink-0">人</span>
                 </div>
@@ -521,8 +521,8 @@
       <div class="bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b-2 border-dashed border-timber">
           <div>
-            <h3 class="font-serif text-lg font-black text-crimson-dark">🍽️ 每日三餐分別人數矩陣統計（直列中隊 × 橫列週一～週五）</h3>
-            <p class="text-xs text-tea mt-0.5">切換餐別與週次，直接查看各中隊／建制單位在每日該餐人數及全單位當日合計</p>
+            <h3 class="font-serif text-lg font-black text-crimson-dark">🍽️ 每日三餐分別人數矩陣統計（直列建制單位／接訓中隊 × 橫列週一～週五）</h3>
+            <p class="text-xs text-tea mt-0.5">切換餐別與週次，依序檢視建制單位 → 員大各中隊 → 學大各中隊每日該餐人數及合計</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div id="dashMealFilterBtns" class="inline-flex bg-bamboo p-1 rounded-xl border border-timber text-xs font-bold gap-1">
@@ -669,12 +669,22 @@
       </div>
 
       <div class="lg:col-span-8 bg-paper border-2 border-timber rounded-3xl shadow-plaque p-5 sm:p-6">
-        <div class="flex items-center justify-between pb-3 mb-4 border-b-2 border-dashed border-timber">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-dashed border-timber">
           <div>
             <h2 class="font-serif text-xl font-black text-crimson-dark">各接訓中隊所屬班隊清單</h2>
             <p class="text-xs text-tea mt-0.5">每個中隊可設定多個預設班隊；已有伙食紀錄的班隊禁止直接刪除</p>
           </div>
-          <span id="totalClassesBadge" class="px-3 py-1 rounded-full bg-bamboo border border-timber text-xs font-bold">0 個班隊</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="classesFilterGroup" class="px-3 py-1.5 rounded-xl bg-rice border border-timber text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/50">
+              <option value="all">全部大隊（員大＋學大）</option>
+              <option value="員大">員大</option>
+              <option value="學大">學大</option>
+            </select>
+            <select id="classesFilterSquadron" class="px-3 py-1.5 rounded-xl bg-rice border border-timber text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-crimson/50">
+              <option value="">全部接訓中隊</option>
+            </select>
+            <span id="totalClassesBadge" class="px-3 py-1 rounded-full bg-bamboo border border-timber text-xs font-bold">0 個班隊</span>
+          </div>
         </div>
         <div id="classesGroupedContainer" class="space-y-4"></div>
       </div>
@@ -739,7 +749,7 @@
   </main>
 
   <footer class="max-w-7xl mx-auto px-4 pb-8 text-center text-xs text-tea">
-    寶島大食堂・用心備膳 🏮 2027 年接訓單位伙食統計系統（資料即時同步 Google 試算表）
+    餐廳・用心辦伙 🏮 2027 年總隊部伙食智慧統計系統（資料即時同步 Google 試算表）
   </footer>
 
   <!-- 編輯單筆伙食紀錄彈窗 -->
@@ -895,7 +905,7 @@
 
   <script>
     /*************************************************************************
-     * 總隊部餐廳・2027 年伙食統計表（前端 v3.6）
+     * 2027 年・總隊部伙食智慧統計表（前端 v3.7）
      * 全程使用 Content-Type: text/plain 呼叫 Apps Script Web App API
      *************************************************************************/
     const API_URL = 'https://script.google.com/macros/s/AKfycbwlvDyOzU1S-5cxNSgLs8AEYakN0-hCk3xF23W-DjN0FXrcPoIvPioaeqwwCWPQVSVU/exec';
@@ -907,7 +917,10 @@
       defaultMonth: 1,
       meta: {
         unitTypes: ['學生', '建制'],
-        squadrons: ['員大員一', '員大員二', '員大一中', '員大二中', '員大三中'],
+        squadrons: [
+          '員大員一', '員大員二', '員大一中', '員大二中', '員大三中',
+          '學大一中', '學大二中', '學大三中', '學大四中', '學大五中',
+        ],
         staffUnits: ['總隊部', '員大', '學大', '防訓'],
         weeks: [],
         validWorkdays: [],
@@ -1012,7 +1025,7 @@
           `2027 年 ${state.activeMonth} 月・共 ${state.meta.weeks.length} 週 / ${state.meta.totalWorkdays || 0} 個工作日（已排除 ${(state.meta.holidays || []).length} 天國定假日）`;
         document.getElementById('migrationBanner').classList.toggle('hidden', !state.meta.needsMigration);
 
-        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '3.6'}・即時同步`);
+        setConnectionStatus('ok', `已連線 v${state.meta.schemaVersion || '3.7'}・即時同步`);
         renderAllViews();
       } catch (err) {
         setConnectionStatus('err', '連線失敗');
@@ -1062,15 +1075,24 @@
       document.getElementById('regClass').required = !isStaff;
       document.getElementById('regStaffUnit').required = isStaff;
       document.getElementById('regHeadcountLabel').textContent = isStaff ? '人數：' : '班隊人數：';
+      document.getElementById('regClassHeadcount').placeholder = isStaff ? '請輸入建制人數' : '留白將自動帶入預設人數';
       renderWeekDayInputs();
       applyMajorCourseDateBounds('majorCoursesContainer', isStaff ? null : getClassById(document.getElementById('regClass').value));
-      syncMajorCourseHcBadge();
+      syncMealInputMaxBounds();
+    }
+
+    function getEffectiveRegHeadcount() {
+      const inputHc = parseInt(document.getElementById('regClassHeadcount').value || '0', 10) || 0;
+      if (inputHc > 0) return inputHc;
+      if (getSelectedUnitType() === '建制') return 0;
+      const cls = getClassById(document.getElementById('regClass').value);
+      return (cls && cls.headcount > 0) ? cls.headcount : 0;
     }
 
     function syncMajorCourseHcBadge() {
       const badge = document.getElementById('regMajorCourseHcBadge');
       if (!badge) return;
-      const hc = parseInt(document.getElementById('regClassHeadcount').value || '0', 10) || 0;
+      const hc = getEffectiveRegHeadcount();
       const label = getSelectedUnitType() === '建制' ? '建制人數' : '班隊人數';
       badge.textContent = hc > 0 ? `自動帶入${label}：${hc} 人` : `自動帶入${label}：尚未填寫`;
     }
@@ -1184,7 +1206,7 @@
     }
 
     function syncMealInputMaxBounds() {
-      const hc = parseInt(document.getElementById('regClassHeadcount').value || '0', 10) || 0;
+      const hc = getEffectiveRegHeadcount();
       document.querySelectorAll('#weekDaysInputContainer .meal-num').forEach(inp => {
         if (hc > 0) inp.max = String(hc);
         else inp.removeAttribute('max');
@@ -1812,7 +1834,7 @@
 
       thead.innerHTML = `
         <tr>
-          <th class="py-2.5 px-3 text-left whitespace-nowrap">接訓中隊／建制單位（${mealLabel}）</th>
+          <th class="py-2.5 px-3 text-left whitespace-nowrap">建制單位／接訓中隊（${mealLabel}）</th>
           ${curWeek.days.map(d => `
             <th class="py-2.5 px-2 whitespace-nowrap">
               <div>星期${esc(d.weekdayLabel)}</div>
@@ -1989,39 +2011,71 @@
             ctx.arc(cx, cy, r, start, start + angle);
             ctx.arc(cx, cy, innerR, start + angle, start, true);
             ctx.closePath();
-            ctx.fillStyle = colors[i];
+            ctx.fillStyle = colors[i % colors.length];
             ctx.fill();
             start += angle;
           }
         });
       }
 
+      // 中心總計文字
       ctx.fillStyle = '#2C1D18';
+      ctx.font = '900 18px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '900 22px "Noto Serif TC", serif';
       ctx.fillText(String(total), cx, cy - 6);
       ctx.fillStyle = '#6D5549';
       ctx.font = '500 11px "Noto Sans TC", sans-serif';
-      ctx.fillText('三餐總人次', cx, cy + 14);
+      ctx.fillText('總人次', cx, cy + 14);
 
-      document.getElementById('dashMealLegend').innerHTML = byMeal.map((m, i) => `
-        <div class="rounded-xl bg-rice border border-timber p-1.5">
-          <div class="inline-flex items-center gap-1 font-bold text-ink">
-            <span class="w-2.5 h-2.5 rounded-sm" style="background:${colors[i]}"></span>${esc(m.meal)}
+      // 更新三餐佔比圖例
+      const legendEl = document.getElementById('dashMealLegend');
+      if (legendEl) {
+        legendEl.innerHTML = byMeal.map((m, i) => `
+          <div class="rounded-xl bg-rice border border-timber/70 px-2 py-1.5">
+            <div class="flex items-center justify-center gap-1 font-bold text-ink">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${colors[i % colors.length]}"></span>
+              <span>${esc(m.meal)}</span>
+            </div>
+            <div class="text-[11px] font-bold text-crimson-dark tabular-nums">${m.total} <span class="font-normal text-tea">(${m.ratio}%)</span></div>
           </div>
-          <div class="font-black text-crimson-dark tabular-nums">${m.total} <span class="text-[10px] font-normal text-tea">(${m.ratio}%)</span></div>
-        </div>
-      `).join('');
+        `).join('');
+      }
     }
 
-    /* ================= 視圖 4：班隊管理 ================= */
+    /* ================= 視圖 4：班隊管理（含員大／學大二層連動） ================= */
+    const SQUADRON_GROUPS = {
+      '員大': ['員大員一', '員大員二', '員大一中', '員大二中', '員大三中'],
+      '學大': ['學大一中', '學大二中', '學大三中', '學大四中', '學大五中'],
+    };
+
+    function syncClassesGroupDropdown() {
+      const grpSel = document.getElementById('classesFilterGroup');
+      const sqSel = document.getElementById('classesFilterSquadron');
+      if (!grpSel || !sqSel) return;
+      const grp = grpSel.value || 'all';
+      const prevSq = sqSel.value;
+      const list = grp === 'all' ? (state.meta.squadrons || []) : (SQUADRON_GROUPS[grp] || []);
+      sqSel.innerHTML = '<option value="">全部接訓中隊</option>' +
+        list.map(sq => `<option value="${esc(sq)}">${esc(sq)}</option>`).join('');
+      if (list.includes(prevSq)) sqSel.value = prevSq;
+      else sqSel.value = '';
+    }
+
     function renderClassesView() {
       fillSquadronSelect(document.getElementById('clsSquadron'));
-      document.getElementById('totalClassesBadge').textContent = `${state.classes.length} 個班隊`;
+      syncClassesGroupDropdown();
+      const grp = document.getElementById('classesFilterGroup')?.value || 'all';
+      const sqFilter = document.getElementById('classesFilterSquadron')?.value || '';
+      const allowedSquadrons = sqFilter
+        ? [sqFilter]
+        : (grp === 'all' ? (state.meta.squadrons || []) : (SQUADRON_GROUPS[grp] || []));
+
+      const shownCount = allowedSquadrons.reduce((sum, sq) => sum + ((state.classesBySquadron[sq] || []).length), 0);
+      document.getElementById('totalClassesBadge').textContent = `${shownCount} 個班隊`;
       const container = document.getElementById('classesGroupedContainer');
 
-      container.innerHTML = (state.meta.squadrons || []).map(sq => {
+      container.innerHTML = allowedSquadrons.map(sq => {
         const list = state.classesBySquadron[sq] || [];
         return `
           <div class="rounded-2xl border border-timber overflow-hidden">
@@ -2264,7 +2318,7 @@
       document.getElementById('editRecClassHeadcount').addEventListener('input', syncEditMealMaxBounds);
       document.getElementById('weekDaysInputContainer').addEventListener('input', e => {
         if (!e.target.classList.contains('meal-num')) return;
-        const hc = parseInt(document.getElementById('regClassHeadcount').value || '0', 10) || 0;
+        const hc = getEffectiveRegHeadcount();
         const val = parseInt(e.target.value || '0', 10) || 0;
         if (hc > 0 && val > hc) {
           e.target.value = String(hc);
@@ -2285,6 +2339,19 @@
           renderDashDailyMealInspector();
         });
       });
+
+      // 班隊管理：員大／學大二層連動篩選
+      const clsGrpSel = document.getElementById('classesFilterGroup');
+      const clsSqSel = document.getElementById('classesFilterSquadron');
+      if (clsGrpSel) {
+        clsGrpSel.addEventListener('change', () => {
+          syncClassesGroupDropdown();
+          renderClassesView();
+        });
+      }
+      if (clsSqSel) {
+        clsSqSel.addEventListener('change', renderClassesView);
+      }
 
       document.getElementById('activeMonthSelect').addEventListener('change', e => {
         loadInitData(Number(e.target.value));
@@ -2329,7 +2396,11 @@
         const squadron = isStaff ? document.getElementById('regStaffUnit').value : document.getElementById('regSquadron').value;
         const classId = isStaff ? '' : document.getElementById('regClass').value;
         const cls = isStaff ? null : getClassById(classId);
-        const classHeadcount = parseInt(document.getElementById('regClassHeadcount').value || '0', 10) || 0;
+        let classHeadcount = parseInt(document.getElementById('regClassHeadcount').value || '0', 10) || 0;
+        if (!isStaff && classHeadcount <= 0 && cls && cls.headcount > 0) {
+          classHeadcount = cls.headcount;
+          document.getElementById('regClassHeadcount').value = String(classHeadcount);
+        }
         const vegCount = Math.max(0, parseInt(document.getElementById('regVegCount').value || '0', 10) || 0);
         const suggestion = composeSuggestionValue('.reg-sug-opt', 'regSuggestion');
 
